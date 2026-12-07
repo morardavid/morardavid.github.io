@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>David Morard: GTM and AI sales operations</title>
+<meta name="claude:search" content="Personal showcase website for a GTM and AI sales operations specialist. Large light name over a dot grid where rough draft lines resolve into one flowing line, an agent panel that emails a tailored summary while each workflow step lights up, three case studies, CV downloads and a career path. Calm espresso on egg white with one lava accent, portfolio site.">
+<meta name="description" content="David Morard builds the systems that move a lead from first call to booked demo. Ask his agent about his work, get a tailored summary, or download his CV.">
+<meta property="og:title" content="David Morard: GTM and AI sales operations">
+<meta property="og:description" content="I build the systems that move a lead from first call to booked demo, then keep tuning them until they run clean.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#F8F6F1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0F0E0D" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Person","name":"David Morard","jobTitle":"AI Sales Ops","knowsAbout":["AI sales agents","Sales operations","GTM engineering","n8n","Google Apps Script","HubSpot","ElevenLabs"],"sameAs":["https://www.linkedin.com/in/david-morard-6171a11b6/"],"knowsLanguage":["en","es","fr"]}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top">
+  <nav class="bar" aria-label="Main">
+    <a class="wm" href="#top" aria-label="David Morard, back to top">DM<i class="stop" aria-hidden="true"></i> <span class="mu">morardavid</span></a>
+    <div class="nav">
+      <a href="#agent">Agent</a>
+      <a href="#builds">Builds</a>
+      <a href="#cv">CV</a>
+      <a href="#path">Path</a>
+    </div>
+  </nav>
+</header>
+
+<main id="main">
+  <section class="band hero" id="top">
+    <div class="wrap">
+      <div class="htop">
+        <h1>David<br>Morard</h1>
+        <div class="lede">
+          <p>I build the systems that move a lead from first call to booked demo, then keep tuning them until they run clean.</p>
+          <span class="mu sm">GTM and AI sales operations. Remote from the Canary Islands.</span>
+          <span class="sm">Open to GTM engineering roles</span>
+        </div>
+      </div>
+      <div class="fig"><svg id="hero" role="img" aria-label="A grid of quiet dots. Rough draft lines snap from dot to dot; one smooth final line flows from a low turn up to the right, where a small lava square lands."></svg></div>
+      <div class="figcap mu sm"><span>Early drafts snap to the grid. The final one flows through it.</span><span>Keep tuning until it runs clean</span></div>
+    </div>
+  </section>
+
+  <section class="band" id="agent">
+    <div class="wrap sec">
+      <span class="k">Ask my agent</span>
+      <div class="agrid">
+        <div>
+          <h2>Get a summary written for your role</h2>
+          <p id="agentStatus" class="mu">Chat or voice, trained on my work.</p>
+          <div class="convai" id="convai"></div>
+          <form class="summary" id="summaryForm" novalidate>
+            <label for="fEmail">Your work email</label>
+            <input id="fEmail" name="email" type="email" autocomplete="email" required placeholder="you@company.com">
+            <label for="fRole">What you're hiring for</label>
+            <select id="fRole" name="focus">
+              <option value="gtm">GTM engineer or automation</option>
+              <option value="ai-agents">AI agents and voice</option>
+              <option value="revops">Sales ops or RevOps</option>
+              <option value="enablement">Sales enablement</option>
+            </select>
+            <button class="btn" type="submit" id="fSend">Email me the summary</button>
+            <p class="err" id="fErr" role="alert"></p>
+          </form>
+        </div>
+        <div class="trace" id="trace" aria-live="polite">
+          <h3 id="traceTitle">What happens when you send</h3>
+          <ol id="traceList">
+            <li>Webhook received your request</li>
+            <li>Checked the email and the rate limit</li>
+            <li>Picked the projects that fit what you're hiring for</li>
+            <li>Wrote a one-page summary for you</li>
+            <li>Sent it to your inbox</li>
+          </ol>
+          <p class="mu sm" id="traceNote">Each step lights up as the n8n workflow runs it.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="builds">
+    <div class="wrap sec">
+      <span class="k">Builds</span>
+      <div>
+        <h2>Real problems from my day job</h2>
+        <p class="mu">Rebuilt here with sample data. The business numbers stay with my employer.</p>
+
+        <article class="build">
+          <div>
+            <h3>Demo booking that respects time zones</h3>
+            <p>Our AI sales agents booked demos through a native calendar integration. In some markets the times came out wrong, because the agent juggled time zones inside a long prompt and pieces of it got dropped.</p>
+            <p>I built a tool the agent calls instead. It converts the caller's local time against a calendar API and hands back fixed values, so the agent never does time-zone maths in its head.</p>
+            <p class="tools mu sm">ElevenLabs agent tools, calendar API, prompt design</p>
+          </div>
+          <figure class="pane" aria-label="Before and after flow of demo booking">
+            <div class="flow">
+              <p class="ft mu sm">Before</p>
+              <p class="step">Caller says "Tuesday at 10"</p>
+              <p class="step ghost">Agent guesses the zone inside a long prompt</p>
+              <p class="step ghost">Demo lands at the wrong hour</p>
+            </div>
+            <div class="flow">
+              <p class="ft mu sm">After</p>
+              <p class="step">Caller says "Tuesday at 10"</p>
+              <p class="step">Agent calls the booking tool</p>
+              <p class="step">Tool converts zones against the calendar API</p>
+              <p class="step">Agent confirms a fixed, correct slot</p>
+            </div>
+          </figure>
+        </article>
+
+        <article class="build">
+          <div>
+            <h3>An AI role-play coach for sales teams</h3>
+            <p>Reps only practised objections on live prospects, and managers couldn't see how practice turned into real calls.</p>
+            <p>I built a role-play app where anyone can create a challenge. Apps Script sends challenges to the team on schedule, Gemini helps write them and gives feedback, and Gong scorecards sync in so reps, AI agents and real calls can be compared over time.</p>
+            <p class="tools mu sm">Google Apps Script, Gemini, Gong API</p>
+          </div>
+          <figure class="pane" aria-label="Sample leaderboard from the role-play coach">
+            <p class="ft mu sm">Sample team, this week</p>
+            <div class="row"><span>Alex</span><span class="meter"><i style="width:86%"></i></span><span class="n">86</span></div>
+            <div class="row"><span>Marta</span><span class="meter"><i style="width:78%"></i></span><span class="n">78</span></div>
+            <div class="row"><span>AI agent</span><span class="meter ai"><i style="width:74%"></i></span><span class="n">74</span></div>
+            <div class="row"><span>Jonas</span><span class="meter"><i style="width:61%"></i></span><span class="n">61</span></div>
+            <p class="mu sm cap">Sample data. Objection-handling ratings from role-plays and synced call scorecards.</p>
+          </figure>
+        </article>
+
+        <article class="build">
+          <div>
+            <h3>AI sales agents that hold their own</h3>
+            <p>Inbound calls and marketing leads needed an answer in the caller's language, at any hour, without losing conversion.</p>
+            <p>I design and run voice and WhatsApp agents in several languages, A/B test them against the human team, review calls every day, and feed what customers say back to Product. I also bring outside AI vendors in line with our brand and tone.</p>
+            <p class="tools mu sm">ElevenLabs, WhatsApp, HubSpot, n8n</p>
+          </div>
+          <figure class="pane" aria-label="The daily improvement loop for AI agents">
+            <p class="ft mu sm">The daily loop</p>
+            <ol class="loop">
+              <li>Review yesterday's agent calls</li>
+              <li>Find where conversations break</li>
+              <li>Change the prompt or the tool</li>
+              <li>A/B test against the current version</li>
+            </ol>
+          </figure>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="cv">
+    <div class="wrap sec">
+      <span class="k">CV</span>
+      <div>
+        <h2>Download my CV</h2>
+        <p class="mu">The same one page in a few versions. Use the plain one for job portals.</p>
+        <ul class="files" id="cvFiles">
+          <li><span>Light, no photo</span><a href="cv/david-morard-cv-light.pdf" data-cv>PDF</a></li>
+          <li><span>Light, with photo</span><a href="cv/david-morard-cv-light-photo.pdf" data-cv>PDF</a></li>
+          <li><span>Dark, no photo</span><a href="cv/david-morard-cv-dark.pdf" data-cv>PDF</a></li>
+          <li><span>Dark, with photo</span><a href="cv/david-morard-cv-dark-photo.pdf" data-cv>PDF</a></li>
+          <li><span>Plain, for job portals</span><a href="cv/david-morard-cv-ats.pdf" data-cv>PDF</a></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="path">
+    <div class="wrap sec">
+      <span class="k">Path</span>
+      <div class="pgrid">
+        <div>
+          <h2>How I got here</h2>
+          <p>I started as a technician, building and fixing robots. Then I followed the swell: surf schools, lodges, a surf camp I ran, and a travel brand I designed and built myself. Sales came next, then AI. Now I'm building again, with agents instead of machines.</p>
+          <p class="mu">Off the clock I'm surfing or skiing. I work in English, Spanish and French.</p>
+        </div>
+        <ol class="timeline">
+          <li><span class="n">2010</span><span>Mechanical, electro-mechanical and robotics technician</span></li>
+          <li><span class="n">2016</span><span>Hospitality and surf: lodge host, surf school retail, front desk</span></li>
+          <li><span class="n">2020</span><span>Founder of unnaut, a travel design brand</span></li>
+          <li><span class="n">2022</span><span>General manager, Kura Kura Surfcamp</span></li>
+          <li><span class="n">2024</span><span>AI language data at TransPerfect, customer service at EGGER Pumps</span></li>
+          <li><span class="n">2025</span><span>SDR, then Sales Specialist at Lodgify</span></li>
+          <li><span class="n">2026</span><span>AI Sales Ops at Lodgify</span></li>
+        </ol>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="band foot" id="contact">
+  <div class="wrap sec">
+    <span class="k">Contact</span>
+    <div>
+      <h2>Open to GTM engineering roles</h2>
+      <p class="mu">Remote, from Spain, Portugal or Switzerland. LinkedIn is the fastest way to reach me.</p>
+      <p><a class="link" href="https://www.linkedin.com/in/david-morard-6171a11b6/" rel="noopener">Message me on LinkedIn</a></p>
+      <p class="mu sm fine">Built by hand with Claude: plain HTML, an ElevenLabs agent and an n8n workflow. <a href="https://github.com/morardavid/website.me">See the code</a>.</p>
+    </div>
+  </div>
+</footer>
+
+<script src="js/config.js"></script>
+<script src="js/site.js"></script>
+</body>
+</html>
