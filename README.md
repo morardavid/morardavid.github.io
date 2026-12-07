@@ -1,4 +1,4 @@
-# website.me
+# morardavid.github.io
 
 David Morard's showcase site. Plain HTML, CSS and JavaScript, no build step, served by GitHub Pages.
 
@@ -15,7 +15,7 @@ python3 -m http.server 8000
 Then open http://localhost:8000.
 
 ## Publish
-Settings > Pages > Deploy from a branch > `main`, folder `/ (root)`. The site goes live at https://morardavid.github.io/website.me/.
+Settings > Pages > Deploy from a branch > `main`, folder `/ (root)`. The site goes live at https://morardavid.github.io.
 
 ## The summary workflow (n8n)
 The form and the agent's `send_summary` tool both POST to the webhook in `config.js`:
