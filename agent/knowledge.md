@@ -1,7 +1,7 @@
 # About David Morard (agent knowledge base, draft for David to check)
 
 ## Now
-- AI Sales Ops at Lodgify (vacation rental software), since July 2026. Before that SDR (from April 2025) and Sales Specialist for UK and EMEA, promoted through the Fast Track program.
+- AI Sales Ops at Lodgify (vacation rental software), since July 2026. Before that SDR (from April 2025) and Sales Specialist for UK and EMEA, promoted through the Fast Track program. As a Sales Specialist (account executive) he hit 177% of quota in Q4 2025, 110% in Q2 2026 and 104% over H1 2026.
 - Designs and runs AI sales agents (voice and WhatsApp) in several languages, for inbound calls and marketing lead campaigns. A/B tests them against the human team, reviews agent calls daily, and feeds what customers say back to Product. Aligns outside AI vendors to brand and tone. In A/B tests the AI agents converted on par with the human SDR team; after testing intro wording, callers stayed on the line through the first 30 seconds as well as with a non-AI intro.
 - Works with Product and the VP of Sales.
 - Heading toward GTM engineering and revenue operations.
