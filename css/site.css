@@ -146,32 +146,77 @@ input::placeholder{color:var(--mu)}
 .files .fmts{display:flex;gap:20px}
 .files .soon{color:var(--mu);font-size:14px}
 
-/* path: the signal line is the timeline */
-.road{position:relative;margin-top:clamp(28px,4vw,48px)}
-.rcols{position:absolute;inset:0;display:grid;grid-template-columns:repeat(4,1fr);pointer-events:none}
-.rhd,.rcarry{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
-.rhd>div,.rcarry>div{padding:0 var(--in)}
-.rhd h3{font-weight:300;font-size:30px;letter-spacing:-.03em;line-height:1.05;margin:0}
-.rhd span{color:var(--mu);font-size:14px}
-.rstage{position:relative;height:380px;margin-top:10px}
-.rstage svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.rstage .dt{fill:var(--dot)}
-.rstage .dr{fill:none;stroke:var(--gh);stroke-width:1.2}
-.rstage .fin{fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round}
-.rstage .st{fill:var(--bg);stroke:var(--ink);stroke-width:2}
-.rstage .rland{fill:var(--lava)}
-.rlb{position:absolute;font-size:15px;line-height:1.3;white-space:nowrap;transform:translate(-8px,14px);background:var(--bg);padding:0 4px 2px}
-.rlb small{display:block;color:var(--mu);font-size:13px}
-.rlb.end{font-size:17px;transform:translate(calc(-100% + 8px),calc(-100% - 14px));text-align:right}
-.rcarry{border-top:1px solid var(--line);padding-top:14px}
-.rcarry p{margin:0;font-size:15px;line-height:1.4}
-.rcarry small{display:block;color:var(--mu);font-size:13px;margin-bottom:2px}
-.road.pre .fin{stroke-dashoffset:var(--len)}
-.road.pre .st,.road.pre .rlb,.road.pre .rland{opacity:0}
-.road.go .fin{transition:stroke-dashoffset 2.4s cubic-bezier(.45,.05,.3,1);stroke-dashoffset:0}
-.road.go .st,.road.go .rlb,.road.go .rland{transition:opacity .35s ease;transition-delay:var(--d)}
-.rph{display:none}
-@media (prefers-reduced-motion:reduce){.road.pre .fin{stroke-dashoffset:0}.road.pre .st,.road.pre .rlb,.road.pre .rland{opacity:1}}
+/* path: four chapters under the signal line. Phones pan sideways through them as you scroll down. */
+.road{margin-top:clamp(28px,4vw,48px)}
+.roadfig{height:170px}
+.roadfig svg{display:block;width:100%;height:100%;overflow:visible}
+.roadfig .dt{fill:var(--dot)}
+.roadfig .dr{fill:none;stroke:var(--gh);stroke-width:1.2}
+.roadfig .fin{fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round}
+.roadfig .st{fill:var(--bg);stroke:var(--ink);stroke-width:2}
+.roadfig .rland{fill:var(--lava)}
+.chapters{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line)}
+.chapters>li{padding:18px var(--in) 0}
+.chapters h3{font-weight:300;font-size:30px;letter-spacing:-.03em;line-height:1.1;margin:0}
+.chapters .yr{display:block;color:var(--mu);font-size:14px;margin:4px 0 14px}
+.chapters ul{list-style:none;margin:0;padding:0}
+.chapters ul li{padding:10px 0;border-top:1px solid var(--line);font-size:15px;line-height:1.4}
+.chapters small{display:block;color:var(--mu);font-size:13px}
+.hzbar,.chapters .lead{display:none}
+/* desktop: the intro uses the full width of the three content columns */
+.pintro p{max-width:none;font-size:19px;line-height:1.6}
+.pintro p.mu{font-size:17px}
+@media(max-width:900px){.pintro p{font-size:17px;line-height:1.55}.pintro p.mu{font-size:16px}}
+/* phones: the section holds still and the chapters slide in from the right. The header strip is the line here. */
+@media(max-width:900px){
+  .road.hz{position:relative;margin-top:8px}
+  .road.hz .hzpin{position:sticky;top:var(--pt,64px);overflow:hidden;padding:8px 0;touch-action:pan-y}
+  #path:has(.road.hz){padding-bottom:8px}
+  .road.hz .hztrack{will-change:transform}
+  .road.hz .roadfig{display:none}
+  .road.hz .chapters{border-top:0}
+  .road.hz .chapters>li{padding:0 var(--in);transition:opacity .3s}
+  .road.hz .chapters>li:not(.on){opacity:.35}
+  .road.hz .chapters h3{font-size:clamp(44px,13vw,60px);letter-spacing:-.045em;line-height:.95}
+  .road.hz .chapters .yr{font-size:15px;margin:10px 0 0}
+  .road.hz .chapters .lead{display:block;font-size:20px;line-height:1.4;margin:22px 0 26px;max-width:22ch}
+  .road.hz .chapters ul{border-top:1px solid var(--line)}
+  .road.hz .chapters ul li{font-size:19px;padding:14px 0;border-top:0;border-bottom:1px solid var(--line)}
+  .road.hz .chapters small{font-size:14px;margin-top:3px}
+  .road.hz .hzbar{display:flex;align-items:center;justify-content:space-between;padding:0 var(--in);margin-bottom:28px}
+  .road.hz .hzdots{display:flex;gap:6px}
+  .road.hz .hzdots i{width:22px;height:2px;background:var(--line);transition:background .2s}
+  .road.hz .hzdots i.on{background:var(--ink)}
+  .road.hz .hzn{color:var(--mu);font-size:14px;font-variant-numeric:tabular-nums}
+}
+@media(max-width:900px){
+  .road:not(.hz) .roadfig{display:none}
+  .road:not(.hz) .chapters{grid-template-columns:minmax(0,1fr)}
+}
+
+/* phones: the hero's growth line becomes the progress bar */
+.gstrip{display:none}
+@media(max-width:640px){
+  .gstrip{display:block;position:fixed;left:0;right:0;height:34px;z-index:9;pointer-events:none;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:0 max(5vw,16px);opacity:0;transform:translateY(-8px);transition:opacity .25s,transform .25s}
+  .top{background:var(--bg);backdrop-filter:none}
+  .gstrip{background:var(--bg);backdrop-filter:none}
+  .gstrip .g-dr{opacity:.6}
+  .gstrip.on{opacity:1;transform:none}
+  .gstrip .in{position:relative;height:100%;margin:0 var(--in)}
+  .gstrip svg{position:absolute;inset:6px 6px 6px 0;width:calc(100% - 6px);height:22px;overflow:visible}
+  .gstrip .g-dr{fill:none;stroke:var(--gh);stroke-width:1;vector-effect:non-scaling-stroke}
+  .gstrip .g-base{fill:none;stroke:var(--gh);stroke-width:1.5;vector-effect:non-scaling-stroke}
+  .gstrip .g-ink{fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round;vector-effect:non-scaling-stroke}
+  .gstrip .g-tip{position:absolute;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;background:var(--lava)}
+  .gstrip .g-sq{position:absolute;width:10px;height:10px;margin:-5px 0 0 -5px;border:1.5px solid var(--gh);background:var(--bg);transition:background .3s,border-color .3s}
+  .gstrip.end .g-sq{background:var(--lava);border-color:var(--lava)}
+  .gstrip.end .g-tip{opacity:0}
+  /* one lava thing at a time: once the strip takes over, the hero square and dot rest */
+  .handoff .land{fill:var(--ink)}
+  .handoff .travel{display:none}
+}
+@media(max-width:640px) and (prefers-reduced-motion:reduce){.gstrip{transition:none}}
+
 
 .link{font-size:20px;text-underline-offset:5px}
 .fine{margin-top:48px}
@@ -182,20 +227,6 @@ input::placeholder{color:var(--mu)}
   .sec>.k{grid-column:1/-1;padding-top:0;padding-bottom:6px}
   .sec>:not(.k){grid-column:1/-1}
   .agrid,.build,.pgrid{grid-template-columns:minmax(0,1fr);row-gap:28px}
-}
-@media(max-width:900px){
-  .rcols,.rhd,.rstage,.rcarry{display:none}
-  .rph{display:block;position:relative;padding-left:34px}
-  .rph::before{content:"";position:absolute;left:calc(var(--in) + 4px);top:14px;bottom:52px;width:2px;background:var(--ink)}
-  .rph .c{padding:0 var(--in) 30px 0}
-  .rph h3{font-weight:300;font-size:26px;letter-spacing:-.03em;margin:0;line-height:1.1}
-  .rph .c>span{color:var(--mu);font-size:14px}
-  .rph ul{list-style:none;margin:10px 0 0;padding:0}
-  .rph li{position:relative;padding:5px 0;font-size:16px;line-height:1.35}
-  .rph li small{color:var(--mu);font-size:13px;margin-left:6px}
-  .rph li::before{content:"";position:absolute;left:-24px;top:10px;width:8px;height:8px;border:2px solid var(--ink);background:var(--bg);border-radius:50%}
-  .rph li.now::before{border-radius:0;background:var(--lava);border-color:var(--lava);width:12px;height:12px;left:-26px;top:8px}
-  .rph .cf{margin:8px 0 0;font-size:14px;color:var(--mu)}
 }
 @media(max-width:640px){
   :root{--in:16px}

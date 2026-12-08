@@ -228,71 +228,163 @@
   cvUpdate();
 }
 
-/* Path: the signal line is the timeline. Each stop is a moment; drafts wander while exploring, then settle. */
+/* Path: four chapters under the signal line. Desktop draws the line once; phones pan sideways
+   through the chapters as you scroll down, and the line grows with them. */
 {
-  const road = document.getElementById("road") && document.querySelector(".road");
-  if (road) {
-    const CH = [
-      { v: "Building", y: "2006 to 2016", carry: "Precision and systems", s: [["Technical training"], ["Building robots"]] },
-      { v: "Exploring", y: "2016 to 2025", carry: "People, languages, operations", s: [["Seasons in hospitality"], ["Founding a travel brand"], ["Managing a surf camp"]] },
-      { v: "Selling", y: "2025 to 2026", carry: "Quota and real conversations", s: [["SDR"], ["AE, closing deals", "177% of quota"]] },
-      { v: "Engineering sales", y: "2026 to now", carry: "All of it, in one job", s: [["AI sales ops", "building AI agents that sell"]] }
-    ];
-    const $ = (id) => document.getElementById(id);
-    $("roadHd").innerHTML = CH.map((c) => `<div><h3>${c.v}</h3><span>${c.y}</span></div>`).join("");
-    $("roadCarry").innerHTML = CH.map((c) => `<div><small>Carried forward</small><p>${c.carry}</p></div>`).join("");
-    $("roadPhone").innerHTML = CH.map((c, i) => `<div class="c"><h3>${c.v}</h3><span>${c.y}</span><ul>${c.s.map((s) => `<li class="${i === 3 ? "now" : ""}">${s[0]}${s[1] ? `<small>${s[1]}</small>` : ""}</li>`).join("")}</ul><p class="cf">Carried forward: ${c.carry}</p></div>`).join("");
-    const stops = [];
-    CH.forEach((c, i) => c.s.forEach((s, k) => stops.push({
-      x: 0.25 * i + 0.25 * (k + (c.s.length === 1 ? 0.35 : 0.5)) / c.s.length + (c.s.length === 1 ? 0 : -0.02), t: s[0], sub: s[1] })));
-    const ys = [0.86, 0.78, 0.70, 0.61, 0.52, 0.41, 0.30, 0.15];
-    stops.forEach((s, i) => { s.y = ys[i]; });
-    const svg = $("road"), stage = $("roadStage");
+  const road = document.getElementById("road-wrap"), svg = document.getElementById("road");
+  if (road && svg) {
+    const pin = road.querySelector(".hzpin"), track = road.querySelector(".hztrack");
+    const dots = [...road.querySelectorAll(".hzdots i")], num = road.querySelector(".hzn"), chs = [...road.querySelectorAll(".chapters>li")];
+    const bar = road.querySelector(".hzbar");
+    if (bar) pin.insertBefore(bar, track);
+    const mq = matchMedia("(max-width: 900px)"), still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let line = null, len = 0, mode = "";
     const draw = () => {
-      const W = stage.clientWidth, H = stage.clientHeight;
+      const W = svg.clientWidth, H = svg.clientHeight;
       if (!W || !H) return;
-      const step = W / Math.round(W / 26), dy = H / 10;
-      let o = "";
-      for (let y = 0; y <= H + 0.5; y += dy) for (let x = 0; x <= W + 0.5; x += step) o += `<circle class="dt" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="1.5"/>`;
-      const sx = (f) => (Math.round(f * W / step) * step).toFixed(1), sy = (f) => (Math.round(f * H / dy) * dy).toFixed(1);
-      const drafts = [
-        [[.02, .9], [.12, .8], [.22, .9], [.3, .5], [.38, .9], [.45, .4], [.52, .6], [.62, .3], [.72, .4], [.78, .2], [.83, .14]],
-        [[.02, .8], [.12, .9], [.22, .7], [.3, .9], [.38, .4], [.45, .8], [.52, .4], [.62, .4], [.72, .2], [.78, .3], [.83, .2]]
-      ];
-      drafts.forEach((d) => { o += `<polyline class="dr" points="${d.map((p) => sx(p[0]) + "," + sy(p[1])).join(" ")}"/>`; });
-      const pts = [[0.015, 0.86], ...stops.map((s) => [s.x, s.y])].map((p) => [p[0] * W, p[1] * H]);
+      const step = W / Math.max(16, Math.round(W / 26)), rows = 6, dy = H / rows;
+      const snapX = (x) => Math.round(x / step) * step, snapY = (y) => Math.round(y / dy) * dy;
+      let out = "";
+      for (let y = 0; y <= H + 0.5; y += dy) for (let x = 0; x <= W + 0.5; x += step) out += `<circle class="dt" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="1.5"/>`;
+      const ys = [0.75, 0.61, 0.42, 0.18];
+      const stops = ys.map((f, i) => [W * (i + 0.5) / 4, H * f]);
+      const land = [W * 0.96, H * 0.12];
+      const drafts = [[0.66, 0.84, 0.5, 0.66, 0.33, 0.66, 0.33, 0.33], [0.84, 0.66, 0.66, 0.33, 0.66, 0.5, 0.17, 0.5]];
+      drafts.forEach((d) => { out += `<polyline class="dr" points="${d.map((f, i) => `${snapX(W * (i + 0.2) / 8).toFixed(1)},${snapY(H * f).toFixed(1)}`).join(" ")}"/>`; });
+      const pts = [[W * 0.015, H * 0.66], ...stops, land];
       let d = `M${pts[0][0]} ${pts[0][1]}`;
       for (let i = 0; i < pts.length - 1; i++) {
         const p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2;
         d += ` C${(p1[0] + (p2[0] - p0[0]) / 6).toFixed(1)} ${(p1[1] + (p2[1] - p0[1]) / 6).toFixed(1)} ${(p2[0] - (p3[0] - p1[0]) / 6).toFixed(1)} ${(p2[1] - (p3[1] - p1[1]) / 6).toFixed(1)} ${p2[0].toFixed(1)} ${p2[1].toFixed(1)}`;
       }
-      o += `<path class="fin" id="roadLine" d="${d}"/>`;
-      const delay = (i) => (0.15 + 2.2 * (i + 1) / (stops.length + 1)).toFixed(2) + "s";
-      stops.forEach((s, i) => { if (i < stops.length - 1) o += `<circle class="st" style="--d:${delay(i)}" cx="${(s.x * W).toFixed(1)}" cy="${(s.y * H).toFixed(1)}" r="5.5"/>`; });
-      const last = stops[stops.length - 1];
-      o += `<rect class="rland" style="--d:2.3s" x="${(last.x * W - 7).toFixed(1)}" y="${(last.y * H - 7).toFixed(1)}" width="14" height="14"/>`;
-      svg.innerHTML = o;
-      const f = $("roadLine"), len = f.getTotalLength();
-      f.style.setProperty("--len", len); f.style.strokeDasharray = len;
-      stage.querySelectorAll(".rlb").forEach((n) => n.remove());
-      stops.forEach((s, i) => {
-        const n = document.createElement("span");
-        n.className = "rlb" + (i === stops.length - 1 ? " end" : "");
-        n.style.left = (s.x * W) + "px"; n.style.top = (s.y * H) + "px";
-        n.style.setProperty("--d", delay(i));
-        n.innerHTML = s.t + (s.sub ? `<small>${s.sub}</small>` : "");
-        stage.appendChild(n);
-      });
+      out += `<path class="fin" d="${d}"/>`;
+      out += stops.slice(0, 3).map((p) => `<circle class="st" cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="6"/>`).join("");
+      out += `<rect class="rland" x="${(land[0] - 7).toFixed(1)}" y="${(land[1] - 7).toFixed(1)}" width="14" height="14"/>`;
+      svg.innerHTML = out;
+      line = svg.querySelector(".fin"); len = line.getTotalLength();
+      line.style.strokeDasharray = len;
     };
-    road.classList.add("pre");
-    draw();
-    let w = stage.clientWidth;
-    new ResizeObserver(() => { const nw = stage.clientWidth; if (Math.abs(nw - w) > 20 || (nw && !w)) { w = nw; draw(); } }).observe(stage);
-    if ("IntersectionObserver" in window) {
-      const io = new IntersectionObserver((es) => {
-        if (es.some((e) => e.isIntersecting)) { road.classList.add("go"); requestAnimationFrame(() => road.classList.remove("pre")); io.disconnect(); }
-      }, { threshold: 0.4 });
-      io.observe(road);
-    } else road.classList.remove("pre");
+
+    /* phones: sideways pan */
+    let pt = 64, pw = 0, span = 0;
+    const layout = () => {
+      const top = document.querySelector(".top"), strip = document.querySelector(".gstrip");
+      pt = (top ? top.offsetHeight : 0) + (strip && getComputedStyle(strip).display !== "none" ? strip.offsetHeight : 0);
+      pw = pin.clientWidth - 36; // the next chapter peeks in from the right
+      track.style.width = pw * 4 + "px";
+      // pin only as tall as the chapters, centred in the space under the header
+      road.style.setProperty("--pt", (pt + Math.max(12, (innerHeight - pt - pin.offsetHeight) / 2)) + "px");
+      span = innerHeight * 1.5;
+      road.style.height = (pin.offsetHeight + span) + "px";
+    };
+    const pan = () => {
+      if (mode !== "hz") return;
+      const y = -road.getBoundingClientRect().top;
+      const t = Math.min(3, Math.max(0, y / span * 3)), k = Math.min(2, Math.floor(t)), u = Math.min(1, Math.max(0, (t - k - 0.55) / 0.45));
+      const f = (k + (t >= 3 ? 1 : u * u * (3 - 2 * u))) / 3; // hold each chapter, then glide to the next
+      track.style.transform = `translateX(${(-f * pw * 3).toFixed(1)}px)`;
+      const i = Math.min(3, Math.round(f * 3));
+      dots.forEach((d, k) => d.classList.toggle("on", k === i));
+      chs.forEach((c, k) => c.classList.toggle("on", k === i));
+      if (num) num.textContent = `${i + 1} of 4`;
+    };
+    let ticking = false;
+    const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(() => { ticking = false; pan(); }); } };
+
+    /* desktop: draw once when it scrolls into view */
+    let io = null;
+    const setup = () => {
+      const want = mq.matches && !still ? "hz" : "flat";
+      if (io) { io.disconnect(); io = null; }
+      road.classList.toggle("hz", want === "hz");
+      if (want === "hz") { layout(); } else { road.style.height = ""; track.style.width = ""; track.style.transform = ""; }
+      mode = want;
+      draw();
+      if (want === "hz") pan();
+      else if (line && !still && "IntersectionObserver" in window) {
+        line.style.strokeDashoffset = len;
+        io = new IntersectionObserver((es) => {
+          if (es.some((e) => e.isIntersecting)) { line.style.transition = "stroke-dashoffset 1.6s cubic-bezier(.3,.1,.2,1)"; line.style.strokeDashoffset = 0; io.disconnect(); }
+        }, { threshold: 0.5 });
+        io.observe(svg);
+      }
+    };
+    setup();
+    addEventListener("scroll", onScroll, { passive: true });
+    /* a sideways swipe jumps to the next or previous chapter */
+    let sx = 0, sy = 0;
+    pin.addEventListener("touchstart", (e) => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+    pin.addEventListener("touchend", (e) => {
+      if (mode !== "hz") return;
+      const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+      if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
+      const y = -road.getBoundingClientRect().top, cur = Math.round(Math.min(3, Math.max(0, y / span * 3)));
+      const to = Math.min(3, Math.max(0, cur + (dx < 0 ? 1 : -1)));
+      scrollTo({ top: road.getBoundingClientRect().top + scrollY + span * Math.min(3, to + 0.1) / 3, behavior: "smooth" });
+    }, { passive: true });
+    let lw = innerWidth;
+    addEventListener("resize", () => { if (Math.abs(innerWidth - lw) > 20 || mq.matches !== (mode === "hz")) { lw = innerWidth; setup(); } });
+    if (document.fonts) document.fonts.ready.then(() => { if (mode === "hz") { layout(); pan(); } });
+  }
+}
+
+/* Phones: the hero's growth line becomes the progress bar. When the hero line reaches the header,
+   a slim strip with the same line stays under it; the ink draws further as you scroll and lands at the end. */
+{
+  const mq = matchMedia("(max-width: 640px)");
+  const hero = document.getElementById("hero"), fig = document.querySelector(".fig"), top = document.querySelector(".top");
+  if (hero && fig && top) {
+    const strip = document.createElement("div");
+    strip.className = "gstrip";
+    strip.setAttribute("aria-hidden", "true");
+    strip.innerHTML = '<div class="in"><svg preserveAspectRatio="none"><defs><clipPath id="gclip"><rect x="0" y="-50" width="0" height="10000"/></clipPath></defs></svg><i class="g-sq"></i><i class="g-tip"></i></div>';
+    document.body.appendChild(strip);
+    const svg = strip.querySelector("svg"), clip = strip.querySelector("#gclip rect");
+    const tip = strip.querySelector(".g-tip"), sq = strip.querySelector(".g-sq");
+    let path = null, vb = null, len = 0, built = false, queued = false;
+    const build = () => {
+      const fin = hero.querySelector(".final");
+      if (!fin) return false;
+      const box = hero.getBBox ? hero.getBoundingClientRect() : null;
+      vb = { w: hero.clientWidth || box.width, h: hero.clientHeight || box.height };
+      svg.setAttribute("viewBox", `0 ${vb.h * 0.02} ${vb.w} ${vb.h * 0.96}`);
+      const drafts = [...hero.querySelectorAll(".draft")].map((d) => `<${d.tagName} class="g-dr" ${d.getAttribute("points") ? `points="${d.getAttribute("points")}"` : `d="${d.getAttribute("d")}"`}/>`).join("");
+      const d = fin.getAttribute("d");
+      svg.insertAdjacentHTML("beforeend", drafts + `<path class="g-base" d="${d}"/><path class="g-ink" clip-path="url(#gclip)" d="${d}"/>`);
+      path = svg.querySelector(".g-ink");
+      len = path.getTotalLength();
+      built = true;
+      return true;
+    };
+    const toBox = (pt) => {
+      const r = svg.getBoundingClientRect(), ir = strip.querySelector(".in").getBoundingClientRect();
+      const vy0 = vb.h * 0.02, vh = vb.h * 0.96;
+      return [r.left - ir.left + (pt.x / vb.w) * r.width, r.top - ir.top + ((pt.y - vy0) / vh) * r.height];
+    };
+    const update = () => {
+      queued = false;
+      if (!mq.matches) { strip.classList.remove("on"); document.body.classList.remove("handoff"); return; }
+      if (!built && !build()) return;
+      const hb = top.getBoundingClientRect().bottom;
+      strip.style.top = hb + "px";
+      const y = scrollY, max = document.documentElement.scrollHeight - innerHeight;
+      const hand = fig.getBoundingClientRect().top + y - hb;
+      const on = y > hand;
+      strip.classList.toggle("on", on);
+      document.body.classList.toggle("handoff", on);
+      const f = on ? Math.max(0, Math.min(1, (y - hand) / Math.max(1, max - hand))) : 0;
+      const pt = path.getPointAtLength(len * f);
+      clip.setAttribute("width", pt.x + 2);
+      const [tx, ty] = toBox(pt);
+      tip.style.left = tx + "px"; tip.style.top = ty + "px";
+      const [sx, sy] = toBox(path.getPointAtLength(len));
+      sq.style.left = sx + "px"; sq.style.top = sy + "px";
+      strip.classList.toggle("end", f > 0.995);
+    };
+    const ask = () => { if (!queued) { queued = true; requestAnimationFrame(update); } };
+    addEventListener("scroll", ask, { passive: true });
+    addEventListener("resize", () => { built = false; svg.querySelectorAll("path,polyline").forEach((n) => n.remove()); ask(); });
+    mq.addEventListener("change", ask);
+    setTimeout(ask, 300);
   }
 }
