@@ -174,35 +174,37 @@
   }, { rootMargin: "-45% 0px -50% 0px" });
   sections.forEach((s) => navObserver.observe(s));
 
-  /* ---------- builds: swipe cards on phones ---------- */
-  const list2 = $("buildList"), cards = [...list2.querySelectorAll(".build")];
-  const prev = $("bPrev"), next = $("bNext"), count = $("bCount"), bdots = [...$("bDots").children];
-  const current = () => {
-    const x = list2.scrollLeft;
-    let best = 0;
-    cards.forEach((c, i) => { if (Math.abs(c.offsetLeft - list2.offsetLeft - x) < Math.abs(cards[best].offsetLeft - list2.offsetLeft - x)) best = i; });
-    return best;
-  };
-  const goTo = (i) => {
-    const c = cards[Math.max(0, Math.min(cards.length - 1, i))];
-    list2.scrollTo({ left: c.offsetLeft - list2.offsetLeft - parseFloat(getComputedStyle(list2).paddingLeft), behavior: still ? "auto" : "smooth" });
-  };
-  const sync = () => {
-    const i = current();
-    bdots.forEach((d, j) => d.classList.toggle("on", j === i));
-    count.textContent = `${i + 1} of ${cards.length}`;
-    prev.disabled = i === 0;
-    next.disabled = i === cards.length - 1;
-  };
-  prev.addEventListener("click", () => goTo(current() - 1));
-  next.addEventListener("click", () => goTo(current() + 1));
-  list2.addEventListener("keydown", (e) => {
-    if (list2.scrollWidth <= list2.clientWidth) return;
-    if (e.key === "ArrowRight") { e.preventDefault(); goTo(current() + 1); }
-    if (e.key === "ArrowLeft") { e.preventDefault(); goTo(current() - 1); }
+  /* ---------- builds: tap to open on phones ---------- */
+  const phone = matchMedia("(max-width: 640px)");
+  const builds = [...document.querySelectorAll(".builds > .build")];
+  builds.forEach((b, i) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "btoggle";
+    btn.id = "btoggle" + i;
+    const title = document.createElement("span");
+    title.textContent = b.querySelector("h3").textContent;
+    const sum = document.createElement("small");
+    sum.textContent = b.dataset.sum || "";
+    title.appendChild(sum);
+    btn.appendChild(title);
+    btn.addEventListener("click", () => {
+      const open = b.classList.toggle("open");
+      btn.setAttribute("aria-expanded", String(open));
+    });
+    b.prepend(btn);
   });
-  list2.addEventListener("scroll", sync, { passive: true });
-  sync();
+  const setMode = () => {
+    builds.forEach((b, i) => {
+      const btn = b.querySelector(".btoggle");
+      b.classList.toggle("js-acc", phone.matches);
+      // First build starts open so it's clear there's more inside.
+      b.classList.toggle("open", phone.matches ? i === 0 : true);
+      btn.setAttribute("aria-expanded", String(b.classList.contains("open")));
+    });
+  };
+  phone.addEventListener("change", setMode);
+  setMode();
 
   /* ---------- CV downloads: mark files that aren't uploaded yet ---------- */
   for (const a of document.querySelectorAll("[data-cv]")) {

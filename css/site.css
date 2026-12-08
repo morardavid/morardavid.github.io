@@ -120,7 +120,7 @@ input::placeholder{color:var(--mu)}
 .loop li{counter-increment:s;display:grid;grid-template-columns:2em minmax(0,1fr);padding:10px 0;border-top:1px solid var(--line);font-size:15px}
 .loop li::before{content:counter(s);color:var(--mu)}
 
-.bnav{display:none}
+.btoggle{display:none}
 
 /* cv files */
 .files{list-style:none;margin:20px 0 0;padding:0;border-top:1px solid var(--line)}
@@ -153,22 +153,19 @@ input::placeholder{color:var(--mu)}
   .btn{width:100%;justify-self:stretch}
   .build{padding-block:24px;margin-top:16px}
   .fine{margin-top:28px}
-  /* builds become swipeable cards on phones; the next card peeks in */
-  .builds{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:var(--in);margin:16px calc(-1*var(--in)) 0;padding:0 var(--in) 4px;scrollbar-width:none}
-  .builds::-webkit-scrollbar{display:none}
-  .builds:focus-visible{outline-offset:-2px}
-  .builds>.build{flex:0 0 86%;scroll-snap-align:start;display:block;margin:0;padding:16px;border:1px solid var(--line);background:var(--sf)}
-  .builds>.build>div{padding:0}
-  .builds>.build>.pane{display:none}
-  .builds>.build h3{font-size:21px}
-  .builds>.build p{font-size:15px}
-  .bnav{display:flex;align-items:center;gap:12px;margin-top:14px}
-  .bnav button{min-height:44px;padding:0 14px;border:1px solid var(--line);background:transparent;color:var(--ink);font:500 14px "Hanken Grotesk",sans-serif;border-radius:0;cursor:pointer}
-  .bnav button:disabled{color:var(--gh);cursor:default}
-  .bnav #bNext{margin-left:auto}
-  .bdots{display:flex;gap:6px}
-  .bdots i{width:7px;height:7px;border:1px solid var(--gh)}
-  .bdots i.on{background:var(--ink);border-color:var(--ink)}
+  /* builds: tap to open on phones */
+  .builds>.build{padding-block:0;margin-top:0;row-gap:0}
+  .builds>.build:first-child{margin-top:16px}
+  .builds>.build:last-child{border-bottom:1px solid var(--line)}
+  .btoggle{display:flex;justify-content:space-between;align-items:center;gap:14px;width:100%;min-height:64px;padding:14px var(--in);border:0;background:none;color:var(--ink);text-align:left;font:300 21px/1.15 "Hanken Grotesk",sans-serif;letter-spacing:-.02em;cursor:pointer}
+  .btoggle small{display:block;margin-top:4px;font:400 13px/1.4 "Hanken Grotesk",sans-serif;letter-spacing:0;color:var(--mu)}
+  .btoggle::after{content:"";width:9px;height:9px;flex:none;border-right:1px solid var(--ink);border-bottom:1px solid var(--ink);transform:rotate(45deg) translate(-3px,-3px);transition:transform .2s}
+  .build.open .btoggle::after{transform:rotate(-135deg) translate(-3px,-3px)}
+  .build.js-acc>div>h3{display:none}
+  .build.js-acc:not(.open)>div,.build.js-acc:not(.open)>.pane{display:none}
+  .build.js-acc.open>.pane{margin-bottom:20px}
+  .build.js-acc>div:first-of-type{padding-bottom:4px}
+  @media(prefers-reduced-motion:reduce){.btoggle::after{transition:none}}
   body::before{background:none;border-left:1px solid var(--grid)}
   .lede{grid-template-columns:minmax(0,1fr)}
   .lede>span:last-child{padding-left:0}

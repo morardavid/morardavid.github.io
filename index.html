@@ -95,8 +95,8 @@
         <h2>Real problems from my day job</h2>
         <p class="mu">Rebuilt here with sample data. The business numbers stay with my employer.</p>
 
-        <div class="builds" id="buildList" tabindex="0" aria-label="Builds, swipe sideways on phones">
-        <article class="build">
+        <div class="builds" id="buildList">
+        <article class="build" data-sum="Wrong-time bookings down from 4 in 10 to rare exceptions">
           <div>
             <h3>Demo booking that respects time zones</h3>
             <p>Our AI sales agents book demos for callers across many markets. First we tried the native calendar integration. About 4 in 10 booked demos landed at the wrong time, because the agent juggled time zones inside a long prompt and pieces of it got dropped.</p>
@@ -122,7 +122,7 @@
           </figure>
         </article>
 
-        <article class="build">
+        <article class="build" data-sum="Early: in use with a small pilot group">
           <div>
             <h3>An AI role-play coach for sales teams</h3>
             <p>Reps only practised objections on live prospects, and managers couldn't see how practice turned into real calls.</p>
@@ -140,7 +140,7 @@
           </figure>
         </article>
 
-        <article class="build">
+        <article class="build" data-sum="Converts on par with the human SDR team">
           <div>
             <h3>AI sales agents that hold their own</h3>
             <p>Inbound calls and marketing leads needed an answer in the caller's language, at any hour, without losing conversion.</p>
@@ -158,12 +158,6 @@
             </ol>
           </figure>
         </article>
-        </div>
-        <div class="bnav" id="bnav" aria-label="Browse builds">
-          <button type="button" id="bPrev" aria-label="Previous build">Previous</button>
-          <span class="bdots" id="bDots" aria-hidden="true"><i class="on"></i><i></i><i></i></span>
-          <span class="bcount sm mu" id="bCount">1 of 3</span>
-          <button type="button" id="bNext" aria-label="Next build">Next</button>
         </div>
       </div>
     </div>
