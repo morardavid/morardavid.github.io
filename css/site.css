@@ -173,6 +173,28 @@ input::placeholder{color:var(--mu)}
 .rph{display:none}
 @media (prefers-reduced-motion:reduce){.road.pre .fin{stroke-dashoffset:0}.road.pre .st,.road.pre .rlb,.road.pre .rland{opacity:1}}
 
+/* phones: the left grid line fills as you scroll; the dot lands by the contact link */
+.srail{display:none}
+@media(max-width:640px){
+  body{position:relative}
+  .srail{display:block;position:absolute;top:0;left:max(5vw,16px);width:0;height:0;z-index:5;pointer-events:none}
+  .srail .fill{position:absolute;left:-.5px;top:0;width:2px;background:var(--ink)}
+  .srail .tip{position:absolute;left:0;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:var(--lava)}
+  .srail .stop{position:absolute;left:0;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border:1.5px solid var(--gh);border-radius:50%;background:var(--bg);transition:background .25s,border-color .25s}
+  .srail .stop.on{background:var(--ink);border-color:var(--ink)}
+  .srail .sq{position:absolute;left:0;width:10px;height:10px;margin:-5px 0 0 -5px;border:1.5px solid var(--gh);background:var(--bg);transition:background .3s .2s,border-color .3s .2s}
+  .srail.done .tip{opacity:0}
+  .srail.done .sq{background:var(--lava);border-color:var(--lava)}
+  /* the moving dot is the only lava while scrolling */
+  .land{fill:var(--ink)}
+  .rph li.now::before{background:var(--ink);border-color:var(--ink)}
+  /* the path stops sit on the page line itself */
+  .rph::before{display:none}
+  .rph li::before{left:-56px;z-index:6}
+  .rph li.now::before{left:-58px}
+}
+@media(max-width:640px) and (prefers-reduced-motion:reduce){.srail .tip{display:none}.srail .stop,.srail .sq{transition:none}}
+
 .link{font-size:20px;text-underline-offset:5px}
 .fine{margin-top:48px}
 

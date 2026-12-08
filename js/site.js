@@ -296,3 +296,44 @@
     } else road.classList.remove("pre");
   }
 }
+
+/* Phones: the left grid line fills with ink as you scroll, the lava dot rides its tip,
+   each section is a stop, and the line lands in a square beside the LinkedIn link. */
+{
+  const mq = matchMedia("(max-width: 640px)");
+  const rail = document.createElement("div");
+  rail.className = "srail";
+  rail.setAttribute("aria-hidden", "true");
+  rail.innerHTML = "<i class=\"fill\"></i><i class=\"tip\"></i><i class=\"sq\"></i>";
+  document.body.appendChild(rail);
+  const fill = rail.querySelector(".fill"), tip = rail.querySelector(".tip"), sq = rail.querySelector(".sq");
+  const secs = ["agent", "builds", "cv", "path"].map((id) => document.getElementById(id)).filter(Boolean);
+  const stops = secs.map(() => { const s = document.createElement("i"); s.className = "stop"; rail.appendChild(s); return s; });
+  const link = document.querySelector("#contact .link");
+  let queued = false;
+  const update = () => {
+    queued = false;
+    if (!mq.matches || !link) return;
+    const y = scrollY, H = innerHeight, max = document.documentElement.scrollHeight - H;
+    const lr = link.getBoundingClientRect(), end = lr.top + y + lr.height / 2;
+    sq.style.top = end + "px";
+    const base = y + H * 0.62;
+    const at = Math.min(end, base + (max > 0 ? y / max : 1) * Math.max(0, end - (max + H * 0.62)));
+    fill.style.height = at + "px";
+    tip.style.top = at + "px";
+    secs.forEach((s, i) => {
+      const k = s.querySelector(".k") || s;
+      const top = k.getBoundingClientRect().top + y + 10;
+      stops[i].style.top = top + "px";
+      stops[i].classList.toggle("on", top <= at);
+    });
+    rail.classList.toggle("done", at >= end - 1);
+  };
+  const ask = () => { if (!queued) { queued = true; requestAnimationFrame(update); } };
+  addEventListener("scroll", ask, { passive: true });
+  addEventListener("resize", ask);
+  mq.addEventListener("change", ask);
+  document.addEventListener("click", () => setTimeout(ask, 60));
+  if (document.fonts) document.fonts.ready.then(ask);
+  ask();
+}
