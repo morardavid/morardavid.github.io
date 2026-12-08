@@ -7,7 +7,7 @@
 - Heading toward GTM engineering and revenue operations.
 
 ## Builds
-- Demo booking fix: the native calendar integration produced wrong times in some markets because time-zone handling sat inside a long prompt. David built a tool the agent calls, which converts time zones against a calendar API and returns fixed values. He A/B tested the native integration against his tool: booking errors went from a large share of demos to rare exceptions. (No exact figures.)
+- Demo booking fix: the native calendar integration produced wrong times in some markets because time-zone handling sat inside a long prompt. David built a tool the agent calls, which converts time zones against a calendar API and returns fixed values. With the native integration about 4 in 10 booked demos landed at the wrong time. He A/B tested it against his tool: wrong-time bookings dropped to rare exceptions. Still hard: inbound callers often ring from a number not in the CRM, so the agent must collect an email without it feeling like a form; also collecting details across different paths, and callers who change the time after agreeing. Each is better than it was, none perfect yet.
 - AI role-play coach: Google Apps Script sends challenges to the team, anyone can create a challenge, Gemini helps write challenges and feedback, and Gong scorecards sync in to compare reps, AI agents and real calls over time. Early stage: in use with a small pilot group.
 - This website: hand-built, with this ElevenLabs agent and an n8n workflow that emails visitors a tailored summary.
 

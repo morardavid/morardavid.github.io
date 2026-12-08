@@ -98,9 +98,10 @@
         <article class="build">
           <div>
             <h3>Demo booking that respects time zones</h3>
-            <p>Our AI sales agents book demos for callers across many markets. First we tried the native calendar integration. In some markets a large share of booked demos landed at the wrong time, because the agent juggled time zones inside a long prompt and pieces of it got dropped.</p>
+            <p>Our AI sales agents book demos for callers across many markets. First we tried the native calendar integration. About 4 in 10 booked demos landed at the wrong time, because the agent juggled time zones inside a long prompt and pieces of it got dropped.</p>
             <p>I built a tool the agent calls instead. It converts the caller's local time against a calendar API and hands back fixed values, so the agent never does time-zone maths in its head.</p>
-            <p class="result"><b>Result.</b> I A/B tested the native integration against my tool. Booking errors went from a large share of demos to rare exceptions.</p>
+            <p class="result"><b>Result.</b> I A/B tested it against my tool. Wrong-time bookings dropped to rare exceptions.</p>
+            <p class="result"><b>Still hard.</b> Inbound callers often ring from a number that isn't in the CRM, so the agent has to collect an email without making it feel like a form. The same goes for collecting details across different paths, and for callers who change the time after agreeing. Each one is better than it was, and none is perfect yet.</p>
             <p class="tools mu sm">ElevenLabs agent tools, calendar API, prompt design</p>
           </div>
           <figure class="pane" aria-label="Before and after flow of demo booking">
