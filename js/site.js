@@ -267,6 +267,7 @@
 
     /* phones: sideways pan */
     let pt = 64, pw = 0, span = 0;
+    const SEG = 3.8; // scroll units: one per chapter change, and 0.8 of rest on the last chapter
     const layout = () => {
       const top = document.querySelector(".top"), strip = document.querySelector(".gstrip");
       pt = (top ? top.offsetHeight : 0) + (strip && getComputedStyle(strip).display !== "none" ? strip.offsetHeight : 0);
@@ -274,13 +275,13 @@
       track.style.width = pw * 4 + "px";
       // pin only as tall as the chapters, centred in the space under the header
       road.style.setProperty("--pt", (pt + Math.max(12, (innerHeight - pt - pin.offsetHeight) / 2)) + "px");
-      span = innerHeight * 1.5;
+      span = innerHeight * 2.1; // 3 glides plus a hold on the last chapter before the page moves on
       road.style.height = (pin.offsetHeight + span) + "px";
     };
     const pan = () => {
       if (mode !== "hz") return;
       const y = -road.getBoundingClientRect().top;
-      const t = Math.min(3, Math.max(0, y / span * 3)), k = Math.min(2, Math.floor(t)), u = Math.min(1, Math.max(0, (t - k - 0.55) / 0.45));
+      const t = Math.min(3, Math.max(0, y / span * SEG)), k = Math.min(2, Math.floor(t)), u = Math.min(1, Math.max(0, (t - k - 0.45) / 0.55));
       const f = (k + (t >= 3 ? 1 : u * u * (3 - 2 * u))) / 3; // hold each chapter, then glide to the next
       track.style.transform = `translateX(${(-f * pw * 3).toFixed(1)}px)`;
       const i = Math.min(3, Math.round(f * 3));
@@ -318,9 +319,9 @@
       if (mode !== "hz") return;
       const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
       if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
-      const y = -road.getBoundingClientRect().top, cur = Math.round(Math.min(3, Math.max(0, y / span * 3)));
+      const y = -road.getBoundingClientRect().top, cur = Math.round(Math.min(3, Math.max(0, y / span * SEG)));
       const to = Math.min(3, Math.max(0, cur + (dx < 0 ? 1 : -1)));
-      scrollTo({ top: road.getBoundingClientRect().top + scrollY + span * Math.min(3, to + 0.1) / 3, behavior: "smooth" });
+      scrollTo({ top: road.getBoundingClientRect().top + scrollY + span * (to + 0.1) / SEG, behavior: "smooth" });
     }, { passive: true });
     let lw = innerWidth;
     addEventListener("resize", () => { if (Math.abs(innerWidth - lw) > 20 || mq.matches !== (mode === "hz")) { lw = innerWidth; setup(); } });
