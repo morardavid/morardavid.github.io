@@ -95,6 +95,7 @@
         <h2>Real problems from my day job</h2>
         <p class="mu">Rebuilt here with sample data. The business numbers stay with my employer.</p>
 
+        <div class="builds" id="buildList" tabindex="0" aria-label="Builds, swipe sideways on phones">
         <article class="build">
           <div>
             <h3>Demo booking that respects time zones</h3>
@@ -157,6 +158,13 @@
             </ol>
           </figure>
         </article>
+        </div>
+        <div class="bnav" id="bnav" aria-label="Browse builds">
+          <button type="button" id="bPrev" aria-label="Previous build">Previous</button>
+          <span class="bdots" id="bDots" aria-hidden="true"><i class="on"></i><i></i><i></i></span>
+          <span class="bcount sm mu" id="bCount">1 of 3</span>
+          <button type="button" id="bNext" aria-label="Next build">Next</button>
+        </div>
       </div>
     </div>
   </section>
