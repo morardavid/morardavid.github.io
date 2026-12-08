@@ -101,6 +101,8 @@ input::placeholder{color:var(--mu)}
 /* builds */
 .build{padding-block:clamp(28px,3.5vw,44px);border-top:1px solid var(--line);margin-top:clamp(20px,3vw,36px);align-items:start}
 .build>div>p,.agrid>div>p,.pgrid>div>p{max-width:none}
+.result{border-top:1px solid var(--line);padding-top:12px;margin-top:18px}
+.result b{font-weight:500}
 .tools{margin-top:4px}
 .pane{margin:0 var(--in);border:1px solid var(--line);background:var(--sf);padding:20px;align-self:start}
 .pane:has(.flow){display:grid;gap:20px}

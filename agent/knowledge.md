@@ -2,13 +2,13 @@
 
 ## Now
 - AI Sales Ops at Lodgify (vacation rental software), since July 2026. Before that SDR (from April 2025) and Sales Specialist for UK and EMEA, promoted through the Fast Track program.
-- Designs and runs AI sales agents (voice and WhatsApp) in several languages, for inbound calls and marketing lead campaigns. A/B tests them against the human team, reviews agent calls daily, and feeds what customers say back to Product. Aligns outside AI vendors to brand and tone.
+- Designs and runs AI sales agents (voice and WhatsApp) in several languages, for inbound calls and marketing lead campaigns. A/B tests them against the human team, reviews agent calls daily, and feeds what customers say back to Product. Aligns outside AI vendors to brand and tone. In A/B tests the AI agents converted on par with the human SDR team; after testing intro wording, callers stayed on the line through the first 30 seconds as well as with a non-AI intro.
 - Works with Product and the VP of Sales.
 - Heading toward GTM engineering and revenue operations.
 
 ## Builds
-- Demo booking fix: the native calendar integration produced wrong times in some markets because time-zone handling sat inside a long prompt. David built a tool the agent calls, which converts time zones against a calendar API and returns fixed values.
-- AI role-play coach: Google Apps Script sends challenges to the team, anyone can create a challenge, Gemini helps write challenges and feedback, and Gong scorecards sync in to compare reps, AI agents and real calls over time. Early stage.
+- Demo booking fix: the native calendar integration produced wrong times in some markets because time-zone handling sat inside a long prompt. David built a tool the agent calls, which converts time zones against a calendar API and returns fixed values. He A/B tested the native integration against his tool: booking errors went from a large share of demos to rare exceptions. (No exact figures.)
+- AI role-play coach: Google Apps Script sends challenges to the team, anyone can create a challenge, Gemini helps write challenges and feedback, and Gong scorecards sync in to compare reps, AI agents and real calls over time. Early stage: in use with a small pilot group.
 - This website: hand-built, with this ElevenLabs agent and an n8n workflow that emails visitors a tailored summary.
 
 ## Tools

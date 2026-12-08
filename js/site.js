@@ -128,7 +128,7 @@
     send.textContent = "Sending";
     await runSummary({ email, focus: $("fRole").value });
     send.disabled = false;
-    send.textContent = "Email me the summary";
+    send.textContent = cfg.summaryWebhookUrl ? "Email me the summary" : "Preview the workflow";
   });
 
   /* ---------- ElevenLabs agent ---------- */
@@ -153,7 +153,14 @@
     document.body.appendChild(s);
     $("agentStatus").textContent = "Ask my agent about my work by chat or voice, or use the form. Either way you get a summary written for your role.";
   } else {
-    $("agentStatus").textContent = "Tell me what you're hiring for. A workflow picks the work that fits and emails you a one-page summary.";
+    if (cfg.summaryWebhookUrl) {
+      $("agentStatus").textContent = "Tell me what you're hiring for. A workflow picks the work that fits and emails you a one-page summary.";
+    } else {
+      // Honest label until the n8n webhook is live: nothing is emailed yet.
+      $("agentStatus").textContent = "I'm building this workflow in n8n right now. Try it to see the steps it will run. No email is sent yet.";
+      send.textContent = "Preview the workflow";
+      $("traceNote").textContent = "Preview only. The live version emails you a one-page summary.";
+    }
   }
 
   /* ---------- nav: mark the section in view ---------- */
