@@ -235,8 +235,8 @@
     const CH = [
       { v: "Building", y: "2006 to 2016", carry: "Precision and systems", s: [["Technical training"], ["Building robots"]] },
       { v: "Exploring", y: "2016 to 2025", carry: "People, languages, operations", s: [["Seasons in hospitality"], ["Founding a travel brand"], ["Managing a surf camp"]] },
-      { v: "Selling", y: "2025 to 2026", carry: "Quota and real conversations", s: [["Selling remotely"], ["Closing deals", "177% of quota"]] },
-      { v: "Engineering sales", y: "2026 to now", carry: "All of it, in one job", s: [["Building AI agents that sell"]] }
+      { v: "Selling", y: "2025 to 2026", carry: "Quota and real conversations", s: [["SDR"], ["AE, closing deals", "177% of quota"]] },
+      { v: "Engineering sales", y: "2026 to now", carry: "All of it, in one job", s: [["AI sales ops", "building AI agents that sell"]] }
     ];
     const $ = (id) => document.getElementById(id);
     $("roadHd").innerHTML = CH.map((c) => `<div><h3>${c.v}</h3><span>${c.y}</span></div>`).join("");
