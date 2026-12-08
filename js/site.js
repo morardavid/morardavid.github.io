@@ -213,6 +213,11 @@
     cvOpen.setAttribute("aria-expanded", "true");
     cvPick.querySelector("input:checked").focus();
   });
+  $("cvClose").addEventListener("click", () => {
+    cvPick.hidden = true;
+    cvOpen.setAttribute("aria-expanded", "false");
+    cvOpen.focus();
+  });
   const cvUpdate = () => {
     const style = cvPick.querySelector("input[name=cvStyle]:checked").value;
     const photo = cvPick.querySelector("input[name=cvPhoto]:checked").value;
