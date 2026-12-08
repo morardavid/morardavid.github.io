@@ -42,7 +42,7 @@
     const d = finalPath(W, H);
     out += `<path class="final" style="animation-delay:.9s" d="${d}"/>`;
     out += `<rect class="land" style="animation-delay:3.1s" x="${W * .96 - 5}" y="${H * .06 - 5}" width="10" height="10"/>`;
-    if (!still) out += `<circle class="travel" r="${(R * 3.2).toFixed(2)}"><animateMotion dur="9s" begin="3.4s" repeatCount="indefinite" keyPoints="0;1" keyTimes="0;1" calcMode="spline" keySplines=".45 0 .2 1" path="${d}"/></circle>`;
+    if (!still) out += `<circle class="travel" opacity="0" cx="0" cy="0" r="${(R * 3.2).toFixed(2)}"><set attributeName="opacity" to="1" begin="3.4s"/><animateMotion dur="9s" begin="3.4s" repeatCount="indefinite" keyPoints="0;1" keyTimes="0;1" calcMode="spline" keySplines=".45 0 .2 1" path="${d}"/></circle>`;
     hero.innerHTML = out;
     hero.querySelectorAll("path").forEach((p) => p.style.setProperty("--len", Math.ceil(p.getTotalLength())));
   };
@@ -123,6 +123,8 @@
     }
     err.textContent = "";
     send.disabled = true;
+    // On phones the trace sits below the form: bring it into view so the run is visible.
+    if (matchMedia("(max-width: 900px)").matches) $("trace").scrollIntoView({ behavior: still ? "auto" : "smooth", block: "start" });
     send.textContent = "Sending";
     await runSummary({ email, focus: $("fRole").value });
     send.disabled = false;
@@ -153,6 +155,17 @@
   } else {
     $("agentStatus").textContent = "Tell me what you're hiring for. A workflow picks the work that fits and emails you a one-page summary.";
   }
+
+  /* ---------- nav: mark the section in view ---------- */
+  const navLinks = [...document.querySelectorAll(".nav a")];
+  const sections = navLinks.map((a) => document.querySelector(a.getAttribute("href"))).filter(Boolean);
+  const navObserver = new IntersectionObserver((entries) => {
+    for (const e of entries) {
+      if (!e.isIntersecting) continue;
+      navLinks.forEach((a) => a.setAttribute("aria-current", String(a.getAttribute("href") === "#" + e.target.id)));
+    }
+  }, { rootMargin: "-45% 0px -50% 0px" });
+  sections.forEach((s) => navObserver.observe(s));
 
   /* ---------- CV downloads: mark files that aren't uploaded yet ---------- */
   for (const a of document.querySelectorAll("[data-cv]")) {
