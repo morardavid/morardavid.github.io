@@ -227,3 +227,52 @@
   cvPick.addEventListener("change", cvUpdate);
   cvUpdate();
 }
+
+/* Path: four chapters on the signal line */
+{
+  const svg = document.getElementById("road");
+  if (svg) {
+    const NS = "http://www.w3.org/2000/svg";
+    const draw = () => {
+      const W = svg.clientWidth, H = svg.clientHeight;
+      if (!W) return;
+      const step = W / Math.max(16, Math.round(W / 26)), rows = 6, dy = H / rows;
+      const snapX = (x) => Math.round(x / step) * step, snapY = (y) => Math.round(y / dy) * dy;
+      let out = "";
+      for (let y = 0; y <= H + 0.5; y += dy) for (let x = 0; x <= W + 0.5; x += step) out += `<circle class="dt" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="1.5"/>`;
+      const ys = [0.75, 0.61, 0.42, 0.18];
+      const stops = ys.map((f, i) => [W * (i + 0.5) / 4, H * f]);
+      const land = [W * 0.96, H * 0.12];
+      const drafts = [[0.66, 0.84, 0.5, 0.66, 0.33, 0.66, 0.33, 0.33], [0.84, 0.66, 0.66, 0.33, 0.66, 0.5, 0.17, 0.5]];
+      drafts.forEach((d) => { out += `<polyline class="dr" points="${d.map((f, i) => `${snapX(W * (i + 0.2) / 8).toFixed(1)},${snapY(H * f).toFixed(1)}`).join(" ")}"/>`; });
+      const pts = [[W * 0.015, H * 0.66], ...stops, land];
+      let d = `M${pts[0][0]} ${pts[0][1]}`;
+      for (let i = 0; i < pts.length - 1; i++) {
+        const p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2;
+        const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6], c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
+        d += ` C${c1[0].toFixed(1)} ${c1[1].toFixed(1)} ${c2[0].toFixed(1)} ${c2[1].toFixed(1)} ${p2[0].toFixed(1)} ${p2[1].toFixed(1)}`;
+      }
+      out += `<path class="fin" id="roadLine" d="${d}"/>`;
+      out += stops.slice(0, 3).map((p) => `<circle class="st" cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="6"/>`).join("");
+      out += `<rect class="rland" x="${(land[0] - 7).toFixed(1)}" y="${(land[1] - 7).toFixed(1)}" width="14" height="14"/>`;
+      svg.innerHTML = out;
+    };
+    draw();
+    let w = svg.clientWidth;
+    new ResizeObserver(() => { if (Math.abs(svg.clientWidth - w) > 20) { w = svg.clientWidth; draw(); } }).observe(svg);
+    // Draw the line once when it scrolls into view
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches && "IntersectionObserver" in window) {
+      const line = () => svg.querySelector("#roadLine");
+      const l = line();
+      if (l) { const len = l.getTotalLength(); l.style.strokeDasharray = len; l.style.strokeDashoffset = len; }
+      const io = new IntersectionObserver((es) => {
+        if (es.some((e) => e.isIntersecting)) {
+          const p = line();
+          if (p) { p.style.transition = "stroke-dashoffset 1.6s cubic-bezier(.3,.1,.2,1)"; p.style.strokeDashoffset = 0; }
+          io.disconnect();
+        }
+      }, { threshold: 0.5 });
+      io.observe(svg);
+    }
+  }
+}
