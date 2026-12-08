@@ -206,15 +206,19 @@
   phone.addEventListener("change", setMode);
   setMode();
 
-  /* ---------- CV downloads: mark files that aren't uploaded yet ---------- */
-  for (const a of document.querySelectorAll("[data-cv]")) {
-    fetch(a.getAttribute("href"), { method: "HEAD" })
-      .then((r) => { if (!r.ok) throw 0; a.setAttribute("download", ""); })
-      .catch(() => {
-        const span = document.createElement("span");
-        span.className = "soon";
-        span.textContent = "Coming soon";
-        a.replaceWith(span);
-      });
-  }
+  /* ---------- CV chooser ---------- */
+  const cvOpen = $("cvOpen"), cvPick = $("cvPick"), cvGet = $("cvGet");
+  cvOpen.addEventListener("click", () => {
+    cvPick.hidden = false;
+    cvOpen.setAttribute("aria-expanded", "true");
+    cvPick.querySelector("input:checked").focus();
+  });
+  const cvUpdate = () => {
+    const style = cvPick.querySelector("input[name=cvStyle]:checked").value;
+    const photo = cvPick.querySelector("input[name=cvPhoto]:checked").value;
+    cvGet.href = `cv/david-morard-cv-${style}${photo}.pdf`;
+    cvGet.textContent = `Download ${style}${photo ? ", with photo" : ""} PDF`;
+  };
+  cvPick.addEventListener("change", cvUpdate);
+  cvUpdate();
 }

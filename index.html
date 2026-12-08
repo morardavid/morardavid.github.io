@@ -168,14 +168,22 @@
       <span class="k">CV</span>
       <div>
         <h2>Download my CV</h2>
-        <p class="mu">The same one page in a few versions. Use the plain one for job portals.</p>
-        <ul class="files" id="cvFiles">
-          <li><span>Light, no photo</span><a href="cv/david-morard-cv-light.pdf" data-cv>PDF</a></li>
-          <li><span>Light, with photo</span><a href="cv/david-morard-cv-light-photo.pdf" data-cv>PDF</a></li>
-          <li><span>Dark, no photo</span><a href="cv/david-morard-cv-dark.pdf" data-cv>PDF</a></li>
-          <li><span>Dark, with photo</span><a href="cv/david-morard-cv-dark-photo.pdf" data-cv>PDF</a></li>
-          <li><span>Plain, for job portals</span><span class="fmts"><a href="cv/david-morard-cv-ats.pdf" data-cv>PDF</a><a href="cv/david-morard-cv-ats.docx" data-cv>Word</a></span></li>
-        </ul>
+        <p class="mu">One page, in the version you prefer.</p>
+        <button class="btn" type="button" id="cvOpen" aria-expanded="false" aria-controls="cvPick">Download my CV</button>
+        <div class="cvpick" id="cvPick" hidden>
+          <fieldset>
+            <legend>Style</legend>
+            <label class="opt"><input type="radio" name="cvStyle" value="light" checked><span>Light</span></label>
+            <label class="opt"><input type="radio" name="cvStyle" value="dark"><span>Dark</span></label>
+          </fieldset>
+          <fieldset>
+            <legend>Photo</legend>
+            <label class="opt"><input type="radio" name="cvPhoto" value="" checked><span>No photo</span></label>
+            <label class="opt"><input type="radio" name="cvPhoto" value="-photo"><span>With photo</span></label>
+          </fieldset>
+          <a class="btn" id="cvGet" href="cv/david-morard-cv-light.pdf" download>Download PDF</a>
+          <p class="mu sm cvats">Applying through a job portal? Use the plain version: <a href="cv/david-morard-cv-ats.pdf" download>PDF</a> or <a href="cv/david-morard-cv-ats.docx" download>Word</a>.</p>
+        </div>
       </div>
     </div>
   </section>

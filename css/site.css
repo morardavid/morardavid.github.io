@@ -122,6 +122,20 @@ input::placeholder{color:var(--mu)}
 
 .btoggle{display:none}
 
+/* cv chooser */
+.cvpick{margin-top:20px;border-top:1px solid var(--line);padding-top:8px;max-width:calc((100% + 2 * var(--in)) * 2 / 3 - 2 * var(--in))}
+@media(max-width:900px){.cvpick{max-width:none}}
+.cvpick fieldset{border:0;margin:0;padding:12px 0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:5.5em minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:center}
+.cvpick legend{float:left;font-size:14px;color:var(--mu);padding:0}
+.cvpick .opt{margin:0;font-size:15px;font-weight:400;position:relative}
+.cvpick .opt input{position:absolute;opacity:0;width:1px;height:1px}
+.cvpick .opt span{display:flex;align-items:center;justify-content:center;min-height:44px;border:1px solid var(--line);color:var(--mu);cursor:pointer}
+.cvpick .opt input:checked+span{border-color:var(--ink);color:var(--ink);font-weight:500}
+.cvpick .opt input:focus-visible+span{outline:2px solid var(--ink);outline-offset:3px}
+.cvpick #cvGet{display:inline-flex;align-items:center;text-decoration:none;margin-top:18px}
+.cvpick .cvats{margin-top:16px}
+#cvOpen[aria-expanded=true]{display:none}
+
 /* cv files */
 .files{list-style:none;margin:20px 0 0;padding:0;border-top:1px solid var(--line)}
 .files li{display:flex;justify-content:space-between;align-items:center;gap:16px;border-bottom:1px solid var(--line);min-height:56px}
