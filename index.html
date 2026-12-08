@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>David Morard: GTM and AI sales operations</title>
 <meta name="claude:search" content="Personal showcase website for a GTM and AI sales operations specialist. Large light name over a dot grid where rough draft lines resolve into one flowing line, an agent panel that emails a tailored summary while each workflow step lights up, three case studies, CV downloads and a career path. Calm espresso on egg white with one lava accent, portfolio site.">
-<meta name="description" content="David Morard builds the systems that move a lead from first call to booked demo. Ask his agent about his work, get a tailored summary, or download his CV.">
+<meta name="description" content="David Morard builds AI agents, automations and training tools for sales teams. See the builds, ask his agent, or download his CV.">
 <meta property="og:title" content="David Morard: GTM and AI sales operations">
-<meta property="og:description" content="I build the systems that move a lead from first call to booked demo, then keep tuning them until they run clean.">
+<meta property="og:description" content="AI agents, automations and training tools for sales teams, built and tuned until they run clean.">
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#FBFAF6" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0A0908" media="(prefers-color-scheme: dark)">
@@ -41,9 +41,9 @@
       <div class="htop">
         <h1>David<br>Morard</h1>
         <div class="lede">
-          <p>I build the systems that move a lead from first call to booked demo, then keep tuning them until they run clean.</p>
-          <span class="proof sm">Hit 177% of quota as a sales specialist before moving to AI sales ops.</span>
-          <span class="mu sm">GTM and AI sales operations. Remote from the Canary Islands.</span>
+          <p>AI agents, automations and training tools for sales teams, built and tuned until they run clean.</p>
+          <span class="proof sm">177% of quota in my best quarter as a seller.</span>
+          <span class="mu sm">GTM and AI sales ops. Remote, from the Canary Islands.</span>
           <span class="sm">Open to GTM engineering roles</span>
         </div>
       </div>
@@ -58,7 +58,8 @@
       <div class="agrid">
         <div>
           <h2>Get a summary written for your role</h2>
-          <p id="agentStatus" class="mu">Chat or voice, trained on my work.</p>
+          <p class="mu">Chat or voice, in English, Spanish or French. It only knows what I've told it, and it says so when it doesn't know.</p>
+          <p id="agentStatus" class="mu"></p>
           <div class="convai" id="convai"></div>
           <form class="summary" id="summaryForm" novalidate>
             <label for="fEmail">Your work email</label>
@@ -94,16 +95,35 @@
       <span class="k">Builds</span>
       <div>
         <h2>Real problems from my day job</h2>
-        <p class="mu">Rebuilt here with sample data. The business numbers stay with my employer.</p>
+        <p class="mu">What broke, what I built, and what's still hard. The demos use sample data, and internal numbers stay internal.</p>
 
         <div class="builds" id="buildList">
-        <article class="build" data-sum="Wrong-time bookings down from 4 in 10 to rare exceptions">
+        <article class="build" data-sum="Converts on par with our human SDRs">
           <div>
-            <h3>Demo booking that respects time zones</h3>
-            <p>Our AI sales agents book demos for callers across many markets. First we tried the native calendar integration. About 4 in 10 booked demos landed at the wrong time, because the agent juggled time zones inside a long prompt and pieces of it got dropped.</p>
-            <p>I built a tool the agent calls instead. It converts the caller's local time against a calendar API and hands back fixed values, so the agent never does time-zone maths in its head.</p>
-            <p class="result"><b>Result.</b> I A/B tested it against my tool. Wrong-time bookings dropped to rare exceptions.</p>
-            <p class="result"><b>Still hard.</b> Inbound callers often ring from a number that isn't in the CRM, so the agent has to collect an email without making it feel like a form. The same goes for collecting details across different paths, and for callers who change the time after agreeing. Each one is better than it was, and none is perfect yet.</p>
+            <h3>AI sales agents that convert like our SDRs</h3>
+            <p>Inbound calls and marketing leads needed an answer at any hour, in the caller's own language, without losing conversion.</p>
+            <p>I design and run voice and WhatsApp agents in several languages. I A/B test them against the human team, review calls every morning, and pass what customers say on to Product. I also tune outside AI vendors to our brand and tone.</p>
+            <p class="result"><b>Result.</b> In A/B tests, the agents converted on par with our human SDRs. Callers hung up when they heard "AI" before the reason for the call. So the reason comes first and the AI second, and now the AI intro holds callers through the first 30 seconds as well as a non-AI one. One caller talked for a minute before asking whether she was speaking to a machine.</p>
+            <p class="tools mu sm">ElevenLabs, WhatsApp, HubSpot, n8n</p>
+          </div>
+          <figure class="pane" aria-label="The daily improvement loop for AI agents">
+            <p class="ft mu sm">The daily loop</p>
+            <ol class="loop">
+              <li>Review yesterday's agent calls</li>
+              <li>Find where conversations break</li>
+              <li>Change the prompt or the tool</li>
+              <li>A/B test against the current version</li>
+            </ol>
+          </figure>
+        </article>
+
+        <article class="build" data-sum="Wrong-time bookings down from about 4 in 10 to rare">
+          <div>
+            <h3>Fixing demos booked at the wrong hour</h3>
+            <p>Our agents book demos for callers in many time zones. With the native calendar integration, about 4 in 10 demos landed at the wrong time. The agent was doing time-zone maths inside a long prompt, and parts of the prompt got lost.</p>
+            <p>I built a tool the agent calls instead. It checks the caller's local time against the calendar API and hands back fixed values, so the agent never does time-zone maths in its head.</p>
+            <p class="result"><b>Result.</b> I A/B tested the native integration against my tool. Wrong-time bookings fell from about 4 in 10 to rare exceptions.</p>
+            <p class="result"><b>Still hard.</b> Booking on a live call is still the hardest part, for several reasons. Callers often ring from a number that isn't in the CRM, so the agent has to ask for an email without it feeling like a form. Some callers change the time after agreeing to it. Both happen less now, and neither is solved.</p>
             <p class="tools mu sm">ElevenLabs agent tools, calendar API, prompt design</p>
           </div>
           <figure class="pane" aria-label="Before and after flow of demo booking">
@@ -123,12 +143,12 @@
           </figure>
         </article>
 
-        <article class="build" data-sum="Early: in use with a small pilot group">
+        <article class="build" data-sum="Early: a small pilot group">
           <div>
             <h3>An AI role-play coach for sales teams</h3>
-            <p>Reps only practised objections on live prospects, and managers couldn't see how practice turned into real calls.</p>
-            <p>I built a role-play app where anyone can create a challenge. Apps Script sends challenges to the team on schedule, Gemini helps write them and gives feedback, and Gong scorecards sync in so reps, AI agents and real calls can be compared over time.</p>
-            <p class="result"><b>Result.</b> Early: in use with a small pilot group.</p>
+            <p>Reps practised objections only on live prospects. Managers couldn't see whether practice turned into better calls.</p>
+            <p>A role-play app where anyone on the team can create a challenge. Apps Script sends challenges out on a schedule, and Gemini helps write them and gives feedback. Gong scorecards sync in, so reps, AI agents and real calls can be compared over time.</p>
+            <p class="result"><b>Result.</b> It's too early to call. A small pilot group uses it, and the next question is whether role-play scores move real call scores.</p>
             <p class="tools mu sm">Google Apps Script, Gemini, Gong API</p>
           </div>
           <figure class="pane" aria-label="Sample leaderboard from the role-play coach">
@@ -140,26 +160,7 @@
             <p class="mu sm cap">Sample data. Objection-handling ratings from role-plays and synced call scorecards.</p>
           </figure>
         </article>
-
-        <article class="build" data-sum="Converts on par with the human SDR team">
-          <div>
-            <h3>AI sales agents that hold their own</h3>
-            <p>Inbound calls and marketing leads needed an answer in the caller's language, at any hour, without losing conversion.</p>
-            <p>I design and run voice and WhatsApp agents in several languages, A/B test them against the human team, review calls every day, and feed what customers say back to Product. I also bring outside AI vendors in line with our brand and tone.</p>
-            <p class="result"><b>Result.</b> In A/B tests the AI agents converted on par with our human SDR team. After testing intro wording, callers stayed on the line through the first 30 seconds as well as with a non-AI intro.</p>
-            <p class="tools mu sm">ElevenLabs, WhatsApp, HubSpot, n8n</p>
-          </div>
-          <figure class="pane" aria-label="The daily improvement loop for AI agents">
-            <p class="ft mu sm">The daily loop</p>
-            <ol class="loop">
-              <li>Review yesterday's agent calls</li>
-              <li>Find where conversations break</li>
-              <li>Change the prompt or the tool</li>
-              <li>A/B test against the current version</li>
-            </ol>
-          </figure>
-        </article>
-        </div>
+</div>
       </div>
     </div>
   </section>
@@ -169,7 +170,7 @@
       <span class="k">CV</span>
       <div>
         <h2>Download my CV</h2>
-        <p class="mu">One page, in the version you prefer.</p>
+        <p class="mu">One page, light or dark, with or without a photo.</p>
         <button class="btn" type="button" id="cvOpen" aria-expanded="false" aria-controls="cvPick">Download my CV</button>
         <div class="cvpick" id="cvPick" hidden>
           <fieldset>
@@ -184,7 +185,7 @@
           </fieldset>
           <a class="btn" id="cvGet" href="cv/david-morard-cv-light.pdf" download>Download PDF</a>
           <button type="button" class="link sm cvclose" id="cvClose">Hide options</button>
-          <p class="mu sm cvats">Applying through a job portal? Use the plain version: <a href="cv/david-morard-cv-ats.pdf" download>PDF</a> or <a href="cv/david-morard-cv-ats.docx" download>Word</a>.</p>
+          <p class="mu sm cvats">Uploading it to an applicant tracking system? Use the plain version: <a href="cv/david-morard-cv-ats.pdf" download>PDF</a> or <a href="cv/david-morard-cv-ats.docx" download>Word</a>.</p>
         </div>
       </div>
     </div>
@@ -196,17 +197,24 @@
       <div class="pgrid">
         <div>
           <h2>How I got here</h2>
-          <p>I started as a technician, building and fixing robots. Then I followed the swell: surf schools, lodges, a surf camp I ran, and a travel brand I designed and built myself. Sales came next, then AI. Now I'm building again, with agents instead of machines.</p>
+          <p>I trained as a mechanical technician in the Swiss watch industry. Then languages pulled me away: an English school in New Zealand, a solo trip, and a robotics job back home that let me travel.</p>
+          <p>It still wasn't enough languages or cultures for me. So I helped out in hostels and lodges around the world, sold in multilingual shops, and moved into humanitarian work. In 2020 I tried to bring those worlds together with unnaut: tailor-made trips that gave back to local communities and to NGOs supporting refugees. I built the brand, the roadmap, the KPIs and the website. Covid dragged on, and the model suited NGOs better than the travellers who paid, so it closed.</p>
+          <p>Running Kura Kura, a boutique surf camp, was my first real ops job. I looked after the team, the guests, the surf plan and the vibe.</p>
+          <p>I wanted remote work close to the sea and the mountains, so I went back to something I'd loved: selling in several languages. I joined Lodgify as a trilingual SDR and grew into an account executive. When the company started building AI into sales, my technical side pulled me in. I learned on the go, without losing conversion. The day our agents matched the human team, I knew this was the work I want to do.</p>
+          <p>I still miss talking to leads. Watching an agent hold that same conversation, in the lead's own language and at any hour, is even better.</p>
           <p class="mu">Off the clock I'm surfing or skiing. I work in English, Spanish and French.</p>
         </div>
         <ol class="timeline">
-          <li><span class="n">2010</span><span>Mechanical, electro-mechanical and robotics technician</span></li>
-          <li><span class="n">2016</span><span>Hospitality and surf: lodge host, surf school retail, front desk</span></li>
-          <li><span class="n">2020</span><span>Founder of unnaut, a travel design brand</span></li>
+          <li><span class="n">2006</span><span>Apprenticeship as a mechanical technician in the Swiss watch industry</span></li>
+          <li><span class="n">2012</span><span>English school in New Zealand, then a solo trip</span></li>
+          <li><span class="n">2013</span><span>Robotics technician, travelling for work. Back for busy-season missions until 2024.</span></li>
+          <li><span class="n">2016</span><span>Hostels, lodges and surf schools around the world, then multilingual retail sales</span></li>
+          <li><span class="n">2019</span><span>Humanitarian work, until 2022</span></li>
+          <li><span class="n">2020</span><span>Founded unnaut, travel that gives back</span></li>
           <li><span class="n">2022</span><span>General manager, Kura Kura Surfcamp</span></li>
           <li><span class="n">2024</span><span>AI language data at TransPerfect, customer service at EGGER Pumps</span></li>
-          <li><span class="n">2025</span><span>SDR, then Sales Specialist at Lodgify. 177% of quota in Q4 2025, 104% over H1 2026.</span></li>
-          <li><span class="n">2026</span><span>AI Sales Ops at Lodgify</span></li>
+          <li><span class="n">2025</span><span>SDR, then Sales Specialist at Lodgify. 177% of quota in Q4.</span></li>
+          <li><span class="n">2026</span><span>104% of quota over H1, then AI Sales Ops at Lodgify from July</span></li>
         </ol>
       </div>
     </div>
@@ -217,10 +225,10 @@
   <div class="wrap sec">
     <span class="k">Contact</span>
     <div>
-      <h2>Open to GTM engineering roles</h2>
-      <p class="mu">Remote, from Spain, Portugal or Switzerland. LinkedIn is the fastest way to reach me.</p>
+      <h2>Open to GTM engineering roles, growing into ops</h2>
+      <p class="mu">Remote, from Spain, Portugal or Switzerland. LinkedIn is the quickest way to reach me.</p>
       <p><a class="link" href="https://www.linkedin.com/in/david-morard-6171a11b6/" target="_blank" rel="noopener">Message me on LinkedIn</a></p>
-      <p class="mu sm fine">Built by hand with Claude: plain HTML, an ElevenLabs agent and an n8n workflow. <a href="https://github.com/morardavid/morardavid.github.io" target="_blank" rel="noopener">See the code</a>.</p>
+      <p class="mu sm fine">Built with Claude in plain HTML. The agent and the n8n workflow are being built in the open. <a href="https://github.com/morardavid/morardavid.github.io" target="_blank" rel="noopener">See the code</a>.</p>
     </div>
   </div>
 </footer>
