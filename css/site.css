@@ -250,7 +250,8 @@ input::placeholder{color:var(--mu)}
 
 /* tools banner */
 .tools{border-top:1px solid var(--line);padding:28px 0;overflow:hidden}
-.mqw{-webkit-mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent)}
+/* banner runs full width but fades out from the content column edge to the screen edge */
+.mqw{-webkit-mask-image:linear-gradient(90deg,transparent 0,rgba(0,0,0,.22) max(22px,calc((100% - 1240px)/4 + 10px)),#000 max(40px,calc((100% - 1240px)/2 + 20px)),#000 min(calc(100% - 40px),calc(50% + 600px)),rgba(0,0,0,.22) min(calc(100% - 22px),calc(75% + 300px - 10px)),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,rgba(0,0,0,.22) max(22px,calc((100% - 1240px)/4 + 10px)),#000 max(40px,calc((100% - 1240px)/2 + 20px)),#000 min(calc(100% - 40px),calc(50% + 600px)),rgba(0,0,0,.22) min(calc(100% - 22px),calc(75% + 300px - 10px)),transparent 100%)}
 .mq{display:flex;width:max-content;animation:mq 38s linear infinite}
 .mq ul{display:flex;gap:56px;list-style:none;margin:0;padding:0 28px}
 .mq li{display:flex;align-items:center;gap:10px;color:var(--mu);font-size:17px;white-space:nowrap}
