@@ -195,6 +195,8 @@
       : (Array.isArray(res.steps) && /queued/i.test(String(res.steps[res.steps.length - 1] || ""))
         ? `Queued for ${email}. It should arrive within a few minutes.`
         : `Sent to ${email}. Check your inbox.`);
+    // count a real send in the visitor stats (no email or personal data is sent to the counter)
+    if (!res.demo && window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: "form-sent", title: "Workflow form sent", event: true });
     return "Summary sent.";
   }
 
