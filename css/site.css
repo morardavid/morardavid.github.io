@@ -251,7 +251,7 @@ input::placeholder{color:var(--mu)}
 /* tools banner */
 .tools{border-top:1px solid var(--line);padding:28px 0;overflow:hidden}
 .mqw{-webkit-mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent)}
-.mq{display:flex;width:max-content;animation:mq 38s linear infinite}.tools:hover .mq{animation-play-state:paused}
+.mq{display:flex;width:max-content;animation:mq 38s linear infinite}
 .mq ul{display:flex;gap:56px;list-style:none;margin:0;padding:0 28px}
 .mq li{display:flex;align-items:center;gap:10px;color:var(--mu);font-size:17px;white-space:nowrap}
 .mq svg{width:24px;height:24px;fill:currentColor}.mq .wm{font-weight:500;letter-spacing:-.02em}
