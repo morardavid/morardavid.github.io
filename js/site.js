@@ -52,64 +52,148 @@
   });
   heroObserver.observe(hero);
 
-  /* ---------- summary workflow trace ---------- */
+  /* ---------- summary workflow: nodes and connectors ---------- */
   const list = $("traceList"), title = $("traceTitle"), note = $("traceNote");
-  const DEFAULT_STEPS = [...list.children].map((li) => li.textContent);
+  const nodes = [...list.children], stop = $("nStop"), canvas = list.parentElement;
+  const wires = canvas.querySelector(".wires"), NS = "http://www.w3.org/2000/svg";
+  const GATE = 1; // the check node; its "no" branch leads to nStop
+  let paths = [], ports = [];
 
-  function renderSteps(labels) {
-    list.innerHTML = "";
-    for (const label of labels) {
-      const li = document.createElement("li");
-      li.textContent = label;
-      list.appendChild(li);
-    }
-    return [...list.children];
+  function drawWires() {
+    const c = canvas.getBoundingClientRect(), stack = matchMedia("(max-width: 900px)").matches;
+    const r = (el) => { const b = el.getBoundingClientRect(); return { l: b.left - c.left, t: b.top - c.top, r: b.right - c.left, b: b.bottom - c.top, w: b.width, h: b.height }; };
+    wires.innerHTML = ""; paths = []; ports = [];
+    const link = (a, b, label, mode) => {
+      const A = r(a), B = r(b); let x1, y1, x2, y2;
+      if (mode === "down") { x1 = A.l + A.w / 2; y1 = A.b; x2 = B.l + B.w / 2; y2 = B.t; }
+      else { x1 = A.r; y1 = A.t + 28; x2 = B.l; y2 = B.t + 28; }
+      const p = document.createElementNS(NS, "path");
+      const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+      p.setAttribute("d", mode === "down" ? `M${x1} ${y1} C${x1} ${my} ${x2} ${my} ${x2} ${y2}` : `M${x1} ${y1} C${mx} ${y1} ${mx} ${y2} ${x2} ${y2}`);
+      wires.appendChild(p);
+      const pr = [[x1, y1], [x2, y2]].map(([x, y]) => { const q = document.createElementNS(NS, "rect"); q.setAttribute("x", x - 3.5); q.setAttribute("y", y - 3.5); q.setAttribute("width", 7); q.setAttribute("height", 7); wires.appendChild(q); return q; });
+      if (label) { const t = document.createElementNS(NS, "text"); t.textContent = label; t.setAttribute("x", mode === "down" ? x1 + 8 : mx - 6); t.setAttribute("y", mode === "down" ? my + 4 : y1 - 8); wires.appendChild(t); }
+      return { p, pr };
+    };
+    for (let i = 0; i < nodes.length - 1; i++) { const w = link(nodes[i], nodes[i + 1], i === GATE ? "yes" : "", stack ? "down" : "side"); paths.push(w.p); ports.push(w.pr); }
+    const s = link(nodes[GATE], stop, "no", stack ? "side" : "down"); paths.push(s.p); ports.push(s.pr);
+    // keep the current state after a resize
+    nodes.forEach((n, i) => { if (i < nodes.length - 1 && n.classList.contains("done") && nodes[i + 1].className.match(/run|done/)) wireOn(i); });
+    if (stop.classList.contains("done")) wireOn(paths.length - 1);
+  }
+  function wireOn(i) { paths[i].classList.add("on"); ports[i].forEach((q) => q.classList.add("on")); }
+  // A lava dot travels along a connector while the next step starts.
+  function pulse(i, ms) {
+    const p = paths[i]; if (!p || still) return wait(ms);
+    const dot = document.createElementNS(NS, "circle"); dot.setAttribute("r", 3.5); wires.appendChild(dot);
+    const L = p.getTotalLength(), t0 = performance.now();
+    return new Promise((res) => { const f = (now) => { const k = Math.min(1, (now - t0) / ms), pt = p.getPointAtLength(L * k); dot.setAttribute("cx", pt.x); dot.setAttribute("cy", pt.y); if (k < 1) requestAnimationFrame(f); else { dot.remove(); res(); } }; requestAnimationFrame(f); });
+  }
+  const reset = () => { nodes.forEach((n) => (n.className = "node" + (nodes.indexOf(n) === GATE ? " gate" : ""))); stop.className = "node alt"; drawWires(); };
+  const setN = (n, s) => { n.classList.remove("run", "done", "fail"); if (s) n.classList.add(s); };
+  addEventListener("resize", () => drawWires());
+  // Drag the steps on the dot grid (desktop with a mouse only). A step's top-left corner always sits on a dot.
+  {
+    const fine = matchMedia("(hover: hover) and (pointer: fine) and (min-width: 901px)");
+    const resetBtn = $("fReset"), all = [...nodes, stop], GRID = 20, DOT0 = 10;
+    const off = new Map(all.map((n) => [n, { x: 0, y: 0 }]));
+    const place = (n) => { const o = off.get(n); n.style.transform = o.x || o.y ? `translate(${o.x}px,${o.y}px)` : ""; };
+    const snap = (v) => Math.round((v - DOT0) / GRID) * GRID + DOT0;
+    const rel = (n) => { const c = canvas.getBoundingClientRect(), r = n.getBoundingClientRect(); return { x: r.left - c.left - canvas.clientLeft, y: r.top - c.top - canvas.clientTop, w: r.width, h: r.height, cw: canvas.clientWidth, ch: canvas.clientHeight }; };
+    // Move a step so its corner lands on the dot nearest to (x, y), kept inside the canvas.
+    const moveTo = (n, x, y) => {
+      const p = rel(n), o = off.get(n);
+      const maxX = snap(p.cw - p.w - DOT0) > p.cw - p.w ? snap(p.cw - p.w - DOT0) - GRID : snap(p.cw - p.w - DOT0);
+      const maxY = snap(p.ch - p.h - DOT0) > p.ch - p.h ? snap(p.ch - p.h - DOT0) - GRID : snap(p.ch - p.h - DOT0);
+      const tx = Math.max(DOT0, Math.min(maxX, snap(x))), ty = Math.max(DOT0, Math.min(maxY, snap(y)));
+      o.x += tx - p.x; o.y += ty - p.y; place(n);
+    };
+    const snapAll = () => {
+      all.forEach((n) => { off.set(n, { x: 0, y: 0 }); place(n); });
+      if (fine.matches) all.forEach((n) => { const p = rel(n); moveTo(n, p.x, p.y); });
+      drawWires();
+    };
+    all.forEach((n) => n.addEventListener("pointerdown", (e) => {
+      if (!fine.matches || e.button !== 0) return;
+      e.preventDefault(); n.setPointerCapture(e.pointerId); n.classList.add("drag");
+      const p0 = rel(n), sx = e.clientX, sy = e.clientY;
+      const move = (ev) => { moveTo(n, p0.x + ev.clientX - sx, p0.y + ev.clientY - sy); drawWires(); };
+      const up = () => { n.classList.remove("drag"); n.removeEventListener("pointermove", move); n.removeEventListener("pointerup", up); resetBtn.hidden = false; };
+      n.addEventListener("pointermove", move); n.addEventListener("pointerup", up);
+    }));
+    resetBtn.addEventListener("click", () => { snapAll(); resetBtn.hidden = true; });
+    fine.addEventListener("change", snapAll);
+    addEventListener("resize", () => { if (resetBtn.hidden) snapAll(); });
+    (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => setTimeout(snapAll, 50));
+  }
+  document.fonts && document.fonts.ready.then(drawWires);
+  drawWires();
+
+  // Runs the summary workflow and lights up each node. Used by the form and by the agent.
+  // The brand mark thinks while the workflow runs: the live cell hops, then settles top right.
+  const brandCells = [...document.querySelectorAll("#brandMark i")];
+  let thinkId = null;
+  function markThink(on) {
+    if (!brandCells.length || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    clearInterval(thinkId);
+    brandCells.forEach((c) => c.classList.remove("lv"));
+    if (!on) { brandCells[3].classList.add("lv"); return; }
+    let cur = 3;
+    brandCells[cur].classList.add("lv");
+    thinkId = setInterval(() => {
+      brandCells[cur].classList.remove("lv");
+      let n; do { n = Math.floor(Math.random() * 16); } while (n === cur);
+      cur = n; brandCells[cur].classList.add("lv");
+    }, 140);
   }
 
-  // Runs the summary workflow and lights up each step. Used by the form and by the agent.
-  async function runSummary({ email, focus, notes }) {
-    title.textContent = "Workflow running";
+  async function runSummary(args) {
+    markThink(true);
+    try { return await runSummaryInner(args); } finally { markThink(false); }
+  }
+
+  async function runSummaryInner({ email, focus, notes }) {
+    title.textContent = "Running.";
     note.textContent = "";
-    const items = renderSteps(DEFAULT_STEPS);
+    reset();
     const demo = !cfg.summaryWebhookUrl;
 
-    // The request goes out while the first steps run, so the trace shows real waiting.
+    // The request goes out while the first steps run, so the canvas shows real waiting.
     const request = demo
       ? wait(2600).then(() => ({ ok: true, demo: true }))
       : fetch(cfg.summaryWebhookUrl, {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify({ email, focus, notes: notes || "", source: "website" }),
-        }).then(async (r) => ({ ok: r.ok, ...(await r.json().catch(() => ({}))) }))
+        }).then(async (r) => ({ ...(await r.json().catch(() => ({ ok: false }))) }))
           .catch(() => ({ ok: false }));
 
-    for (let i = 0; i < items.length - 1; i++) {
-      items[i].className = "run";
-      await wait(650);
-      items[i].className = "done";
-    }
-    const last = items[items.length - 1];
-    last.className = "run";
-    const res = await request;
-
-    if (res.ok) {
-      if (Array.isArray(res.steps) && res.steps.length) {
-        renderSteps(res.steps.map(String)).forEach((li) => (li.className = "done"));
-      } else {
-        last.className = "done";
-      }
-      title.textContent = res.demo ? "Workflow preview" : "Done. Check your inbox";
-      note.textContent = res.demo
-        ? "Preview mode: the live workflow isn't connected yet, so no email was sent."
-        : `Sent to ${email}. It can take a minute to arrive.`;
-    } else {
-      last.className = "fail";
-      title.textContent = "The workflow didn't finish";
+    setN(nodes[0], "run"); await wait(500); setN(nodes[0], "done");
+    await pulse(0, 450); wireOn(0);
+    setN(nodes[GATE], "run");
+    const res = await request; // the check is where the server answers
+    if (!res.ok) {
+      setN(nodes[GATE], "fail");
+      await pulse(paths.length - 1, 450); wireOn(paths.length - 1);
+      setN(stop, "done");
+      title.textContent = "The workflow stopped";
       note.textContent = res.error === "rate_limited"
-        ? "You've already asked for a summary today. Message me on LinkedIn instead."
+        ? "You've already asked today. Check your inbox, or message me on LinkedIn."
+        : res.error === "invalid_email"
+        ? "That email doesn't look complete. Check it and try again."
         : "Nothing was sent. Try again in a minute, or message me on LinkedIn.";
+      return "Sending failed.";
     }
-    return res.ok ? "Summary sent." : "Sending failed.";
+    setN(nodes[GATE], "done");
+    for (let i = GATE + 1; i < nodes.length; i++) {
+      await pulse(i - 1, 450); wireOn(i - 1);
+      setN(nodes[i], "run"); await wait(550); setN(nodes[i], "done");
+    }
+    title.textContent = res.demo ? "Done." : "Done. Check your inbox.";
+    note.textContent = res.demo
+      ? "Preview mode: the live workflow isn't connected yet, so no email was sent."
+      : `On its way to ${email}. It arrives within about 10 minutes.`;
+    return "Summary sent.";
   }
 
   const form = $("summaryForm"), err = $("fErr"), send = $("fSend");
@@ -128,7 +212,7 @@
     send.textContent = "Sending";
     await runSummary({ email, focus: $("fRole").value });
     send.disabled = false;
-    send.textContent = cfg.summaryWebhookUrl ? "Email me the summary" : "Preview the workflow";
+    send.textContent = cfg.summaryWebhookUrl ? "Send me the CV" : "Send me the CV";
   });
 
   /* ---------- ElevenLabs agent ---------- */
@@ -142,7 +226,7 @@
         send_summary: async ({ email, focus, notes }) => {
           if (!emailOk(String(email || ""))) return "That email address looks incomplete. Ask the visitor to repeat it.";
           $("agent").scrollIntoView({ behavior: still ? "auto" : "smooth", block: "start" });
-          return runSummary({ email: String(email), focus: String(focus || "gtm"), notes: String(notes || "") });
+          return runSummary({ email: String(email), focus: String(focus || "curious"), notes: String(notes || "") });
         },
       };
     });
@@ -151,15 +235,14 @@
     s.src = "https://unpkg.com/@elevenlabs/convai-widget-embed";
     s.async = true;
     document.body.appendChild(s);
-    $("agentStatus").textContent = "Ask about my work by chat or voice, or use the form. Either way, you get a one-page summary written for your role.";
+    $("agentStatus").textContent = "Pick a topic and the workflow emails you a short note on my work.";
   } else {
     if (cfg.summaryWebhookUrl) {
-      $("agentStatus").textContent = "Tell me what you're hiring for. A workflow picks the work that fits and emails you a one-page summary.";
+      $("agentStatus").textContent = "Pick a topic and the workflow emails you a short note on my work.";
     } else {
-      // Honest label until the n8n webhook is live: nothing is emailed yet.
-      $("agentStatus").textContent = "I'm building this workflow in n8n right now. Try it to see each step it will run. No email is sent yet.";
-      send.textContent = "Preview the workflow";
-      $("traceNote").textContent = "Preview only. The live version emails you a one-page summary.";
+      // Honest label until the Apps Script web app is live: nothing is emailed yet.
+      $("agentStatus").textContent = "I'm building this workflow in Google Apps Script right now. Try it to see each step it will run. No email is sent yet.";
+      $("traceNote").textContent = "Preview only: no email is sent yet.";
     }
   }
 
@@ -221,7 +304,7 @@
   const cvUpdate = () => {
     const style = cvPick.querySelector("input[name=cvStyle]:checked").value;
     const photo = cvPick.querySelector("input[name=cvPhoto]:checked").value;
-    cvGet.href = `cv/david-morard-cv-${style}${photo}.pdf`;
+    cvGet.href = `https://morardavid.github.io/cv/david-morard-cv-${style}${photo}.pdf`;
     cvGet.textContent = `Download ${style}${photo ? ", with photo" : ""} PDF`;
   };
   cvPick.addEventListener("change", cvUpdate);
@@ -329,63 +412,20 @@
   }
 }
 
-/* Phones: the hero's growth line becomes the progress bar. When the hero line reaches the header,
-   a slim strip with the same line stays under it; the ink draws further as you scroll and lands at the end. */
+/* Phones: a plain reading-progress bar under the header. */
 {
-  const mq = matchMedia("(max-width: 640px)");
-  const hero = document.getElementById("hero"), fig = document.querySelector(".fig"), top = document.querySelector(".top");
-  if (hero && fig && top) {
-    const strip = document.createElement("div");
-    strip.className = "gstrip";
-    strip.setAttribute("aria-hidden", "true");
-    strip.innerHTML = '<div class="in"><svg preserveAspectRatio="none"><defs><clipPath id="gclip"><rect x="0" y="-50" width="0" height="10000"/></clipPath></defs></svg><i class="g-sq"></i><i class="g-tip"></i></div>';
-    document.body.appendChild(strip);
-    const svg = strip.querySelector("svg"), clip = strip.querySelector("#gclip rect");
-    const tip = strip.querySelector(".g-tip"), sq = strip.querySelector(".g-sq");
-    let path = null, vb = null, len = 0, built = false, queued = false;
-    const build = () => {
-      const fin = hero.querySelector(".final");
-      if (!fin) return false;
-      const box = hero.getBBox ? hero.getBoundingClientRect() : null;
-      vb = { w: hero.clientWidth || box.width, h: hero.clientHeight || box.height };
-      svg.setAttribute("viewBox", `0 ${vb.h * 0.02} ${vb.w} ${vb.h * 0.96}`);
-      const drafts = [...hero.querySelectorAll(".draft")].map((d) => `<${d.tagName} class="g-dr" ${d.getAttribute("points") ? `points="${d.getAttribute("points")}"` : `d="${d.getAttribute("d")}"`}/>`).join("");
-      const d = fin.getAttribute("d");
-      svg.insertAdjacentHTML("beforeend", drafts + `<path class="g-base" d="${d}"/><path class="g-ink" clip-path="url(#gclip)" d="${d}"/>`);
-      path = svg.querySelector(".g-ink");
-      len = path.getTotalLength();
-      built = true;
-      return true;
-    };
-    const toBox = (pt) => {
-      const r = svg.getBoundingClientRect(), ir = strip.querySelector(".in").getBoundingClientRect();
-      const vy0 = vb.h * 0.02, vh = vb.h * 0.96;
-      return [r.left - ir.left + (pt.x / vb.w) * r.width, r.top - ir.top + ((pt.y - vy0) / vh) * r.height];
-    };
-    const update = () => {
-      queued = false;
-      if (!mq.matches) { strip.classList.remove("on"); document.body.classList.remove("handoff"); return; }
-      if (!built && !build()) return;
-      const hb = top.getBoundingClientRect().bottom;
-      strip.style.top = hb + "px";
-      const y = scrollY, max = document.documentElement.scrollHeight - innerHeight;
-      const hand = fig.getBoundingClientRect().top + y - hb;
-      const on = y > hand;
-      strip.classList.toggle("on", on);
-      document.body.classList.toggle("handoff", on);
-      const f = on ? Math.max(0, Math.min(1, (y - hand) / Math.max(1, max - hand))) : 0;
-      const pt = path.getPointAtLength(len * f);
-      clip.setAttribute("width", pt.x + 2);
-      const [tx, ty] = toBox(pt);
-      tip.style.left = tx + "px"; tip.style.top = ty + "px";
-      const [sx, sy] = toBox(path.getPointAtLength(len));
-      sq.style.left = sx + "px"; sq.style.top = sy + "px";
-      strip.classList.toggle("end", f > 0.995);
-    };
-    const ask = () => { if (!queued) { queued = true; requestAnimationFrame(update); } };
-    addEventListener("scroll", ask, { passive: true });
-    addEventListener("resize", () => { built = false; svg.querySelectorAll("path,polyline").forEach((n) => n.remove()); ask(); });
-    mq.addEventListener("change", ask);
-    setTimeout(ask, 300);
-  }
+  const bar = document.createElement("div");
+  bar.className = "pbar"; bar.setAttribute("aria-hidden", "true");
+  document.body.appendChild(bar);
+  const top = document.querySelector(".top");
+  let q = false;
+  const set = () => { q = false; const max = document.documentElement.scrollHeight - innerHeight; bar.style.top = (top ? top.offsetHeight : 0) + "px"; bar.style.transform = `scaleX(${max > 0 ? Math.min(1, scrollY / max) : 0})`; };
+  addEventListener("scroll", () => { if (!q) { q = true; requestAnimationFrame(set); } }, { passive: true });
+  addEventListener("resize", set); set();
 }
+
+/* copy email */
+document.querySelectorAll("[data-copy]").forEach((b) => b.addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = "Copied"; } catch { b.textContent = b.dataset.copy; }
+  setTimeout(() => (b.textContent = "Copy email"), 2000);
+}));

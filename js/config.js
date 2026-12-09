@@ -1,9 +1,9 @@
 // Public settings only. Nothing here is secret: an ElevenLabs agent id and an
-// n8n webhook URL are both visible to any visitor's browser anyway.
+// Apps Script web app URL are both visible to any visitor's browser anyway.
 // Protect them on the server side instead (allowed origins, rate limits, usage caps).
 window.SITE_CONFIG = {
   // ElevenLabs Conversational AI agent id, e.g. "agent_01abc...". Leave empty to hide the widget.
   elevenLabsAgentId: "",
-  // n8n production webhook URL for the summary workflow. Leave empty for demo mode.
+  // Google Apps Script web app URL (.../exec) for the summary workflow. Leave empty for demo mode.
   summaryWebhookUrl: ""
 };
