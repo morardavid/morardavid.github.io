@@ -1,0 +1,279 @@
+/**
+ * "Let me send you an email": a Google Apps Script web app behind morardavid.github.io.
+ *
+ * A visitor leaves their email and what brings them there. This script:
+ *   receive -> check the request -> log it in the Sheet -> write a short introduction for that topic
+ *   -> answer the page -> a few minutes later, email the introduction with David's CV attached.
+ *
+ * The email is sent by a separate "worker" (sendQueued) that runs every 5 minutes
+ * and sends every lead still marked "queued". That gives the delay and keeps the
+ * web request fast.
+ *
+ * No secrets live here: the script runs as David's Google account, so it needs no keys.
+ */
+
+const CONFIG = {
+  sheetName: 'Leads',
+  senderName: 'David Morard',
+  replyTo: 'hello.morardavid@proton.me',
+  siteUrl: 'https://morardavid.github.io',
+  linkedinUrl: 'https://www.linkedin.com/in/morardavid',
+  emailDelayMinutes: 3,   // wait at least this long before emailing
+  perAddressPerDay: 1,    // max emails to the same address in 24 hours
+  dailyCap: 40,           // max emails per day in total (Gmail allows 100 recipients a day)
+};
+
+const CV_URL = CONFIG.siteUrl + '/cv/david-morard-cv-light.pdf';
+const CV_FILENAME = 'David-Morard-CV.pdf';
+
+const REPO_URL = 'https://github.com/morardavid/morardavid.github.io/tree/main/automation';
+
+// One paragraph per answer to "What brings you here?" on the site. Unknown values fall back to 'curious'.
+// `at` is " at Acme" when the visitor used a work address, otherwise empty.
+const FOCUS = {
+  'gtm-role': {
+    name: 'a GTM engineering role',
+    paragraph: (at) => 'You are looking at a GTM engineering role' + at + ', so here is what I would bring. I connect CRM, calendar and inbox so a lead gets an answer and a booked slot without anyone copying data by hand, with Google Apps Script, APIs and webhooks. Having carried a quota myself, I build for the way reps actually work, not for the diagram.',
+  },
+  'ai-ops-role': {
+    name: 'an AI sales ops role',
+    paragraph: (at) => 'You are looking at an AI sales ops role' + at + ', so here is what I would bring. I build voice and chat agents that answer inbound leads in several languages, test each version against the last, and keep tuning them from real conversations until they hold up. Around them, I automate the steps between lead, call and booked demo.',
+  },
+  'project': {
+    name: 'a project',
+    paragraph: (at) => 'You have a project in mind' + at + ', so here is how I work on one. A short call to map the process and the one number it should move. A first working version, quickly, with the tools your team already uses. Then I measure, improve, and hand it over documented so your team can run it.',
+  },
+  'curious': {
+    name: 'my work',
+    paragraph: () => 'You are curious about my work, so here is a short tour. On my site you will find the AI agents, automations and training tools I build, and the road that led here.',
+  },
+};
+
+const INTRO = 'I have changed trades more than once. I built robots in Switzerland, spent years between languages and countries, then learned to sell, from SDR to account executive, with 177% of quota in my best quarter. Today I build the systems sales teams run on.';
+const LESSON = 'One lesson stays with me: callers hung up when an AI introduced itself first, and stayed when it gave the reason for the call first. People come before technology.';
+
+// Free mail providers: no company name for these.
+const FREE_MAIL = ['gmail', 'googlemail', 'yahoo', 'ymail', 'hotmail', 'outlook', 'live', 'msn', 'icloud', 'me', 'mac',
+  'proton', 'protonmail', 'pm', 'gmx', 'aol', 'mail', 'yandex', 'zoho', 'hey', 'fastmail', 'web', 't-online', 'orange',
+  'free', 'laposte', 'libero', 'bluewin', 'ik', 'etik', 'tutanota', 'tuta', 'qq', '163', 'telefonica', 'movistar', 'sapo'];
+
+// "anna@acme-labs.co.uk" -> "Acme-labs". Returns '' for free mail providers.
+function companyFrom(email) {
+  const parts = email.split('@')[1].split('.');
+  if (parts.length < 2) return '';
+  const twoPart = parts.length >= 3 && ['co', 'com', 'org', 'net', 'ac', 'gov'].includes(parts[parts.length - 2]);
+  const label = parts[parts.length - (twoPart ? 3 : 2)];
+  if (!label || FREE_MAIL.includes(label)) return '';
+  return /\d/.test(label) || label.length <= 3 ? label : label.charAt(0).toUpperCase() + label.slice(1);
+}
+
+/* ---------------- 1. The web request ---------------- */
+
+function doPost(e) {
+  const steps = ['Form received'];
+  try {
+    const body = JSON.parse((e && e.postData && e.postData.contents) || '{}');
+    const email = String(body.email || '').trim().toLowerCase();
+    const focus = FOCUS[body.focus] ? body.focus : 'curious';
+
+    if (!isEmail(email)) return reply({ ok: false, error: 'invalid_email' });
+
+    const lock = LockService.getScriptLock();
+    lock.waitLock(10000); // two visitors at once can't both slip past the limit
+    try {
+      const sheet = getSheet();
+      const limit = rateLimit(sheet, email);
+      if (limit) return reply({ ok: false, error: limit });
+      steps.push('Checked the request');
+      sheet.appendRow([new Date(), email, focus, clean(body.notes, 500), clean(body.source, 50), 'queued', '']);
+      steps.push('Logged the request');
+    } finally {
+      lock.releaseLock();
+    }
+    steps.push('Wrote the introduction');
+    steps.push('CV and introduction queued');
+
+    return reply({ ok: true, steps: steps, topic: FOCUS[focus].name, letter: letterText(focus, email), cv: CV_URL });
+  } catch (err) {
+    console.error(err);
+    return reply({ ok: false, error: 'server_error' });
+  }
+}
+
+// Visiting the URL in a browser shows this, handy to check the deployment is alive.
+function doGet() {
+  return reply({ ok: true, service: 'website-summary' });
+}
+
+/* ---------------- 2. The email worker ---------------- */
+
+function sendQueued() {
+  const sheet = getSheet();
+  const rows = sheet.getDataRange().getValues();
+  const readyBefore = Date.now() - CONFIG.emailDelayMinutes * 60 * 1000;
+  let cv = null; // fetched once per run, only if something needs sending
+
+  for (let i = 1; i < rows.length; i++) {            // row 0 is the header
+    const [time, email, focus, , , status] = rows[i];
+    if (status !== 'queued' || new Date(time).getTime() > readyBefore) continue;
+    try {
+      if (!cv) cv = UrlFetchApp.fetch(CV_URL).getBlob().setName(CV_FILENAME);
+      MailApp.sendEmail({
+        to: email,
+        subject: 'David Morard: CV and a short introduction',
+        body: letterText(focus, email),
+        htmlBody: letterHtml(focus, email),
+        name: CONFIG.senderName,
+        replyTo: CONFIG.replyTo,
+        attachments: [cv],
+      });
+      sheet.getRange(i + 1, 6, 1, 2).setValues([['sent', new Date()]]);
+    } catch (err) {
+      console.error(err);
+      sheet.getRange(i + 1, 6, 1, 2).setValues([['failed', String(err).slice(0, 200)]]);
+    }
+  }
+}
+
+/* ---------------- 3. The introduction ---------------- */
+
+function letterParagraphs(focus, email) {
+  const topic = FOCUS[focus] || FOCUS.curious;
+  const company = companyFrom(email);
+  return [
+    'Thank you for your interest. You will find my CV attached, and a few lines about where I come from.',
+    INTRO + ' ' + LESSON,
+    topic.paragraph(company ? ' at ' + company : ''),
+    'If what you are building could use this, I would be glad to talk about it. Just reply to this email.',
+  ];
+}
+
+function letterText(focus, email) {
+  return ['Hello,', '', ...letterParagraphs(focus, email).flatMap((p) => [p, '']),
+    'Best,', 'David', '', '--', 'David Morard', 'GTM and AI sales operations. Remote from the Canary Islands.',
+    CONFIG.siteUrl, CONFIG.linkedinUrl, '',
+    'My CV: ' + CV_URL,
+    'Sent by my own automation, built with Google Apps Script. The code: ' + REPO_URL].join('\n');
+}
+
+/* Brand: espresso on egg white, Hanken Grotesk (falls back to Helvetica), hairlines,
+   one Swiss red cell in the mark and nowhere else. Tables, because email clients need them. */
+const C = { bg: '#FBFAF6', ink: '#2E2017', muted: '#62544A', line: '#E6E2DA', cell: '#D9D4CB', red: '#C8102E' };
+const FONT = "'Hanken Grotesk',Helvetica,Arial,sans-serif";
+const z = 'font-size:0;line-height:0';
+
+// The mark: a 4x4 grid of quiet cells, one red cell top right.
+function markHtml(size, gap) {
+  let rows = '';
+  for (let r = 0; r < 4; r++) {
+    let cells = '';
+    for (let c = 0; c < 4; c++) {
+      const col = (r === 0 && c === 3) ? C.red : C.cell;
+      cells += '<td width="' + size + '" height="' + size + '" bgcolor="' + col + '" style="width:' + size + 'px;height:' + size + 'px;background:' + col + ';' + z + '">&nbsp;</td>' +
+        (c < 3 ? '<td width="' + gap + '" style="width:' + gap + 'px;' + z + '">&nbsp;</td>' : '');
+    }
+    rows += '<tr>' + cells + '</tr>' + (r < 3 ? '<tr><td colspan="7" height="' + gap + '" style="height:' + gap + 'px;' + z + '">&nbsp;</td></tr>' : '');
+  }
+  return '<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse">' + rows + '</table>';
+}
+
+function footerHtml() {
+  const t = 'font-family:' + FONT + ';';
+  return '<tr><td style="padding:32px 0 0"><div style="border-top:1px solid ' + C.line + ';' + z + '">&nbsp;</div></td></tr>' +
+    '<tr><td style="padding:24px 0 0"><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>' +
+      '<td valign="middle" style="padding-right:10px">' + markHtml(5, 2) + '</td>' +
+      '<td valign="middle" style="' + t + 'font-size:19px;font-weight:400;letter-spacing:-0.6px;color:' + C.ink + ';line-height:1">morardavid</td>' +
+    '</tr></table></td></tr>' +
+    '<tr><td style="padding:16px 0 0;' + t + 'font-size:14px;line-height:1.5;color:' + C.ink + '">David Morard<br>' +
+      '<span style="color:' + C.muted + '">GTM and AI sales operations. Remote from the Canary Islands.</span></td></tr>' +
+    '<tr><td style="padding:12px 0 0;' + t + 'font-size:14px;line-height:1.5">' +
+      '<a href="' + CONFIG.siteUrl + '" style="color:' + C.ink + ';text-decoration:underline">morardavid.github.io</a>&nbsp;&nbsp;&nbsp;&nbsp;' +
+      '<a href="' + CONFIG.linkedinUrl + '" style="color:' + C.ink + ';text-decoration:underline">LinkedIn</a></td></tr>' +
+    '<tr><td style="padding:20px 0 0;' + t + 'font-size:12px;line-height:1.5;color:' + C.muted + '">Sent by my own automation, built with Google Apps Script. ' +
+      '<a href="' + REPO_URL + '" style="color:' + C.muted + ';text-decoration:underline">See the code</a>.</td></tr>';
+}
+
+function letterHtml(focus, email) {
+  const p = (html, pad) => '<tr><td style="padding:' + (pad || '0 0 16px') + ';font-family:' + FONT + ';font-size:16px;line-height:1.6;color:' + C.ink + '">' + html + '</td></tr>';
+  const body = ['Hello,'].concat(letterParagraphs(focus, email)).map((x) => p(x)).join('');
+  const button = '<tr><td style="padding:4px 0 0"><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>' +
+    '<td bgcolor="' + C.ink + '" style="background:' + C.ink + '"><a href="' + CV_URL + '" style="display:inline-block;padding:12px 20px;font-family:' + FONT + ';font-size:14px;font-weight:500;color:' + C.bg + ';text-decoration:none">Open my CV</a></td>' +
+    '</tr></table></td></tr>';
+  return '<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1">' +
+    '<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500&display=swap" rel="stylesheet"></head>' +
+    '<body style="margin:0;padding:0;background:' + C.bg + '">' +
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="' + C.bg + '" style="background:' + C.bg + '"><tr><td align="center" style="padding:40px 20px">' +
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px">' +
+    body + button + p('Best,<br>David', '24px 0 0') + footerHtml() +
+    '</table></td></tr></table></body></html>';
+}
+
+/* ---------------- Helpers ---------------- */
+
+// Up to perAddressPerDay emails to one address in 24 hours, and a daily cap overall.
+function rateLimit(sheet, email) {
+  const rows = sheet.getDataRange().getValues().slice(1);
+  const dayAgo = Date.now() - 24 * 60 * 60 * 1000;
+  const recent = rows.filter((r) => new Date(r[0]).getTime() > dayAgo);
+  if (recent.filter((r) => r[1] === email).length >= CONFIG.perAddressPerDay) return 'rate_limited';
+  if (recent.length >= CONFIG.dailyCap) return 'busy';
+  return '';
+}
+
+// Works whether the script lives inside a Sheet or on its own: if there's no Sheet,
+// it creates "Website leads" in your Drive once and remembers its id.
+function getSpreadsheet() {
+  const active = SpreadsheetApp.getActiveSpreadsheet();
+  if (active) return active;
+  const props = PropertiesService.getScriptProperties();
+  const id = props.getProperty('SHEET_ID');
+  if (id) return SpreadsheetApp.openById(id);
+  const ss = SpreadsheetApp.create('Website leads');
+  props.setProperty('SHEET_ID', ss.getId());
+  console.log('Created the leads Sheet: ' + ss.getUrl());
+  return ss;
+}
+
+function getSheet() {
+  const ss = getSpreadsheet();
+  let sheet = ss.getSheetByName(CONFIG.sheetName);
+  if (!sheet) {
+    sheet = ss.insertSheet(CONFIG.sheetName);
+    sheet.appendRow(['Time', 'Email', 'Focus', 'Notes', 'Source', 'Status', 'Sent at / error']);
+    sheet.setFrozenRows(1);
+  }
+  return sheet;
+}
+
+function isEmail(s) {
+  return s.length <= 200 && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s);
+}
+
+// Trims visitor text and stops it being read as a spreadsheet formula.
+function clean(value, max) {
+  const s = String(value || '').trim().slice(0, max);
+  return /^[=+\-@]/.test(s) ? "'" + s : s;
+}
+
+function reply(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}
+
+/* ---------------- Run once by hand ---------------- */
+
+// Creates the Leads tab and the 5-minute email worker. Safe to run again.
+function setup() {
+  getSheet();
+  ScriptApp.getProjectTriggers()
+    .filter((t) => t.getHandlerFunction() === 'sendQueued')
+    .forEach((t) => ScriptApp.deleteTrigger(t));
+  ScriptApp.newTrigger('sendQueued').timeBased().everyMinutes(5).create();
+}
+
+// Sends a test lead through the whole flow to your own inbox.
+function testRun() {
+  // A "+test..." alias still lands in your inbox, but counts as a new address, so the rate limit doesn't block repeat tests.
+  const me = Session.getActiveUser().getEmail().replace('@', '+test' + Date.now() + '@');
+  const res = doPost({ postData: { contents: JSON.stringify({ email: me, focus: 'gtm-role', source: 'test' }) } });
+  console.log(res.getContent());
+}
