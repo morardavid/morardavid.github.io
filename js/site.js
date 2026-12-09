@@ -192,7 +192,9 @@
     title.textContent = res.demo ? "Done." : "Done. Check your inbox.";
     note.textContent = res.demo
       ? "Preview mode: the live workflow isn't connected yet, so no email was sent."
-      : `On its way to ${email}. It arrives within about 10 minutes.`;
+      : (Array.isArray(res.steps) && /queued/i.test(String(res.steps[res.steps.length - 1] || ""))
+        ? `Queued for ${email}. It should arrive within a few minutes.`
+        : `Sent to ${email}. Check your inbox.`);
     return "Summary sent.";
   }
 

@@ -15,4 +15,7 @@ Apps Script can't answer the browser's preflight check, which a JSON request tri
 The script assumed it lived inside a Google Sheet. I'd created it on its own. Fix: the script now creates its own Sheet the first time and remembers its id in Script Properties, so it works either way.
 
 **5. "No email arrived."**
-Twice. First because I kept running `doPost` (the default in the editor's Run menu) instead of `setup`, so the email trigger never existed. Then because I ran the sender 46 seconds after the test lead, and the code deliberately holds emails for 3 minutes. Both times the execution log showed what had actually run. Lesson: read the log before changing code.
+Twice. First because I kept running `doPost` (the default in the editor's Run menu) instead of `setup`, so the email trigger never existed. Then because I ran the sender 46 seconds after the test lead, and the code deliberately holds emails for 3 minutes. Both times the execution log showed what had actually run. Lesson: read the log before changing code. (Later I dropped the hold altogether: the email now goes out instantly, and the worker only retries failures.)
+
+**6. "I deployed" but the site still ran old code.**
+Every "New deployment" in Apps Script creates a new URL, and the site was still calling the first one. Then a new version was published before the latest code was saved. Fix: one deployment only, updated with Edit > New version after saving. Test the live URL, not the editor.

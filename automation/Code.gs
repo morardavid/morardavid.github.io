@@ -3,11 +3,10 @@
  *
  * A visitor leaves their email and what brings them there. This script:
  *   receive -> check the request -> log it in the Sheet -> write a short introduction for that topic
- *   -> answer the page -> a few minutes later, email the introduction with David's CV attached.
+ *   -> email the introduction with David's CV attached -> answer the page.
  *
- * The email is sent by a separate "worker" (sendQueued) that runs every 5 minutes
- * and sends every lead still marked "queued". That gives the delay and keeps the
- * web request fast.
+ * The email goes out instantly, inside the web request. If sending fails, the row is
+ * marked "queued" and a 5-minute worker (sendQueued) retries it.
  *
  * No secrets live here: the script runs as David's Google account, so it needs no keys.
  */
@@ -18,7 +17,6 @@ const CONFIG = {
   replyTo: 'hello.morardavid@proton.me',
   siteUrl: 'https://morardavid.github.io',
   linkedinUrl: 'https://www.linkedin.com/in/morardavid',
-  emailDelayMinutes: 3,   // wait at least this long before emailing
   perAddressPerDay: 1,    // max emails to the same address in 24 hours
   dailyCap: 40,           // max emails per day in total (Gmail allows 100 recipients a day)
 };
@@ -75,6 +73,7 @@ function doPost(e) {
     const body = JSON.parse((e && e.postData && e.postData.contents) || '{}');
     const email = String(body.email || '').trim().toLowerCase();
     const focus = FOCUS[body.focus] ? body.focus : 'curious';
+    let row = 0;
 
     if (!isEmail(email)) return reply({ ok: false, error: 'invalid_email' });
 
@@ -85,13 +84,25 @@ function doPost(e) {
       const limit = rateLimit(sheet, email);
       if (limit) return reply({ ok: false, error: limit });
       steps.push('Checked the request');
-      sheet.appendRow([new Date(), email, focus, clean(body.notes, 500), clean(body.source, 50), 'queued', '']);
+      sheet.appendRow([new Date(), email, focus, clean(body.notes, 500), clean(body.source, 50), 'sending', '']);
+      row = sheet.getLastRow();
       steps.push('Logged the request');
     } finally {
       lock.releaseLock();
     }
     steps.push('Wrote the introduction');
-    steps.push('CV and introduction queued');
+
+    // Send straight away. If Gmail or the CV fetch fails, the row goes back to "queued"
+    // and the 5-minute worker retries it.
+    try {
+      sendOne(email, focus);
+      getSheet().getRange(row, 6, 1, 2).setValues([['sent', new Date()]]);
+      steps.push('Sent the CV and introduction');
+    } catch (err) {
+      console.error(err);
+      getSheet().getRange(row, 6, 1, 2).setValues([['queued', 'retry: ' + String(err).slice(0, 150)]]);
+      steps.push('CV and introduction queued');
+    }
 
     return reply({ ok: true, steps: steps, topic: FOCUS[focus].name, letter: letterText(focus, email), cv: CV_URL });
   } catch (err) {
@@ -107,26 +118,29 @@ function doGet() {
 
 /* ---------------- 2. The email worker ---------------- */
 
+// Sends one email: the introduction with the CV attached.
+function sendOne(email, focus) {
+  const cv = UrlFetchApp.fetch(CV_URL).getBlob().setName(CV_FILENAME);
+  MailApp.sendEmail({
+    to: email,
+    subject: 'David Morard: CV and a short introduction',
+    body: letterText(focus, email),
+    htmlBody: letterHtml(focus, email),
+    name: CONFIG.senderName,
+    replyTo: CONFIG.replyTo,
+    attachments: [cv],
+  });
+}
+
+// Retry worker (time trigger, every 5 minutes): re-sends anything left "queued" after a failure.
 function sendQueued() {
   const sheet = getSheet();
   const rows = sheet.getDataRange().getValues();
-  const readyBefore = Date.now() - CONFIG.emailDelayMinutes * 60 * 1000;
-  let cv = null; // fetched once per run, only if something needs sending
-
   for (let i = 1; i < rows.length; i++) {            // row 0 is the header
-    const [time, email, focus, , , status] = rows[i];
-    if (status !== 'queued' || new Date(time).getTime() > readyBefore) continue;
+    const [, email, focus, , , status] = rows[i];
+    if (status !== 'queued') continue;
     try {
-      if (!cv) cv = UrlFetchApp.fetch(CV_URL).getBlob().setName(CV_FILENAME);
-      MailApp.sendEmail({
-        to: email,
-        subject: 'David Morard: CV and a short introduction',
-        body: letterText(focus, email),
-        htmlBody: letterHtml(focus, email),
-        name: CONFIG.senderName,
-        replyTo: CONFIG.replyTo,
-        attachments: [cv],
-      });
+      sendOne(email, focus);
       sheet.getRange(i + 1, 6, 1, 2).setValues([['sent', new Date()]]);
     } catch (err) {
       console.error(err);
