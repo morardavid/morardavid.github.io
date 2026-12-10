@@ -378,4 +378,4 @@ input::placeholder{color:var(--mu)}
 /* mark: "the light", a 6x6 dot matrix swelling toward one red square */
 /* as tall as the cap height of the word, sitting on its baseline */
 .bm{width:.7em;height:.7em;flex:none;color:var(--ink);align-self:baseline;vertical-align:baseline}
-@media(max-width:480px){.brand>span:last-child{display:none}}
+@media(max-width:480px){.brand>span:last-child{display:none}.bm{width:20px;height:20px;align-self:center}}
