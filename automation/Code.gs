@@ -165,7 +165,7 @@ function letterParagraphs(focus, email) {
 
 function letterText(focus, email) {
   return ['Hello,', '', ...letterParagraphs(focus, email).flatMap((p) => [p, '']),
-    'Best,', 'David', '', '--', 'David Morard', 'GTM and AI sales operations',
+    'Best,', '', '--', 'David Morard', 'GTM and AI sales operations',
     CONFIG.siteUrl, CONFIG.linkedinUrl, '',
     'My CV: ' + CV_URL,
     'Sent by my own automation, built with Google Apps Script. The code: ' + REPO_URL].join('\n');
@@ -213,10 +213,10 @@ function letterHtml(focus, email) {
     '</tr></table></td></tr>';
   return '<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1">' +
     '<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500&display=swap" rel="stylesheet"></head>' +
-    '<body style="margin:0;padding:0;background:' + C.bg + '">' +
-    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="' + C.bg + '" style="background:' + C.bg + '"><tr><td align="center" style="padding:40px 20px">' +
+    '<body style="margin:0;padding:0">' +
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td align="left" style="padding:24px 20px">' +
     '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px">' +
-    body + button + p('Best,<br>David', '24px 0 0') + footerHtml() +
+    body + button + p('Best,', '24px 0 0') + footerHtml() +
     '</table></td></tr></table></body></html>';
 }
 
