@@ -130,22 +130,8 @@
   drawWires();
 
   // Runs the summary workflow and lights up each node. Used by the form and by the agent.
-  // The brand mark thinks while the workflow runs: the live cell hops, then settles top right.
-  const brandCells = [...document.querySelectorAll("#brandMark i")];
-  let thinkId = null;
-  function markThink(on) {
-    if (!brandCells.length || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    clearInterval(thinkId);
-    brandCells.forEach((c) => c.classList.remove("lv"));
-    if (!on) { brandCells[3].classList.add("lv"); return; }
-    let cur = 3;
-    brandCells[cur].classList.add("lv");
-    thinkId = setInterval(() => {
-      brandCells[cur].classList.remove("lv");
-      let n; do { n = Math.floor(Math.random() * 16); } while (n === cur);
-      cur = n; brandCells[cur].classList.add("lv");
-    }, 140);
-  }
+  // The brand mark stays still for now (a single light pulse from the red square may come later).
+  function markThink() {}
 
   async function runSummary(args) {
     markThink(true);

@@ -375,8 +375,6 @@ input::placeholder{color:var(--mu)}
 
 /* brand mark: one grid, one live cell (quiet grid) */
 .brand{display:inline-flex;align-items:center;gap:10px;min-height:44px;font-size:21px;letter-spacing:-.035em;text-decoration:none;color:var(--ink)}
-.cell{display:grid;grid-template-columns:repeat(4,4px);grid-auto-rows:4px;gap:2px;flex:none}
-.cell i{display:block;background:var(--ghost,#D9D4CB);transition:background .12s}
-.cell i.lv{background:var(--lava)}
-@media(prefers-color-scheme:dark){.cell i{background:#34302C}.cell i.lv{background:var(--lava)}}
+/* mark: "the light", a 6x6 dot matrix swelling toward one red square */
+.bm{width:22px;height:22px;flex:none;color:var(--ink)}
 @media(max-width:480px){.brand>span:last-child{display:none}}
