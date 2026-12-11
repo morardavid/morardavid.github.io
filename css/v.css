@@ -1,0 +1,189 @@
+/* Depth: same brand, built in layers. Three planes move at different speeds while you scroll:
+   the four columns (fixed), a far dot field (slow), the content (normal). Things land, rise and draw
+   as they reach you. No shadows, no gradients, no new colours. */
+html.lenis,html.lenis body{height:auto}
+.lenis.lenis-smooth{scroll-behavior:auto!important}
+.lenis.lenis-stopped{overflow:hidden}
+/* far plane: a faint dot field drifting slower than the page */
+.far{position:fixed;inset:0;z-index:0;pointer-events:none;background-image:radial-gradient(circle,var(--dot) 1px,transparent 1.3px);background-size:28px 28px;opacity:.55;will-change:background-position}
+/* the four columns draw down on arrival */
+body::before{transform-origin:50% 0;animation:cols 1.4s cubic-bezier(.6,0,.1,1) both}
+@keyframes cols{from{transform:scaleY(0)}}
+/* reading progress: the header hairline fills with ink */
+.top::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;background:var(--ink);transform-origin:0 50%;transform:scaleX(var(--pg,0))}
+.pbar{display:none!important}
+/* hero: the name drifts back, the signal plane tilts away like a table seen in perspective */
+.hero h1{will-change:transform}
+.hero .fig{perspective:1100px;perspective-origin:50% 0}
+#hero{transform-origin:50% 100%;will-change:transform}
+/* reveals */
+.rv{opacity:0;transform:translate3d(0,34px,0);transition:opacity .9s cubic-bezier(.2,.7,.1,1),transform 1.1s cubic-bezier(.2,.7,.1,1);transition-delay:var(--d,0s)}
+.rv.in{opacity:1;transform:none}
+.ln{display:block;overflow:hidden;padding-bottom:.1em;margin-bottom:-.1em}
+.ln>span{display:block;transform:translate3d(0,110%,0);transition:transform 1.1s cubic-bezier(.2,.75,.1,1);transition-delay:var(--d,0s)}
+.ln.in>span{transform:none}
+.sec{border-top-color:transparent!important;background:linear-gradient(var(--line),var(--line)) 0 0/0 1px no-repeat;transition:background-size 1.4s cubic-bezier(.5,0,.1,1)}
+.sec.in{background-size:100% 1px}
+/* workflow lands flat from a tilted plane */
+.canvas{transform-origin:50% 0;will-change:transform}
+/* timeline: the rail fills as you read */
+.tl::after{content:"";position:absolute;left:4px;top:14px;width:1px;height:calc(var(--tp,0) * (100% - 60px));background:var(--ink)}
+.tl li.past::after{background:var(--ink)}
+.tl li.now::after{background:var(--bg);border-color:var(--ink)}
+.tl li.now.past::after{background:var(--lava);border-color:var(--lava)}
+/* tools banner: driven by script so it answers your scroll speed */
+.mq{animation:none!important;will-change:transform}
+@media(prefers-reduced-motion:reduce){
+  .far{display:none}.rv,.ln>span{opacity:1!important;transform:none!important}
+  body::before{animation:none}.sec{background-size:100% 1px}
+}
+
+/* ---------- Round 4: glass and light ----------
+   Swiss glass: square panes (radius 0), frosted over a living dot field, a 1px light edge on top.
+   No drop shadows, no colour tints: depth comes from what you see blurred through the glass. */
+:root{--glass:color-mix(in srgb,var(--sf) 58%,transparent);--edge:rgba(255,255,255,.9);--rim:color-mix(in srgb,var(--ink) 12%,transparent)}
+@media(prefers-color-scheme:dark){:root{--glass:color-mix(in srgb,var(--sf) 52%,transparent);--edge:rgba(233,225,211,.16);--rim:rgba(233,225,211,.1)}}
+.far{display:none}
+#light{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.pane-g{position:relative;background:var(--glass);-webkit-backdrop-filter:blur(14px) saturate(1.25);backdrop-filter:blur(14px) saturate(1.25);border:1px solid var(--rim);box-shadow:inset 0 1px 0 var(--edge)}
+/* light that sits on the glass where your pointer is (the mark's idea: one light) */
+.pane-g::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:var(--lo,0);transition:opacity .4s;background:radial-gradient(420px circle at var(--lx,50%) var(--ly,50%),color-mix(in srgb,var(--sf) 70%,transparent),transparent 60%)}
+@media(prefers-color-scheme:dark){.pane-g::before{background:radial-gradient(420px circle at var(--lx,50%) var(--ly,50%),rgba(233,225,211,.07),transparent 60%)}}
+/* floating header */
+.top{position:sticky;top:12px;margin:12px max(5vw,16px) 0;padding-inline:0;border:1px solid var(--rim)!important;background:var(--glass)!important;-webkit-backdrop-filter:blur(18px) saturate(1.3)!important;backdrop-filter:blur(18px) saturate(1.3)!important;box-shadow:inset 0 1px 0 var(--edge);transition:transform .5s cubic-bezier(.2,.7,.1,1)}
+.top .bar{padding-inline:20px}
+.top::after{bottom:-1px;left:-1px;right:-1px}
+html{scroll-padding-top:84px}
+/* what I do: rows become glass panes that tilt toward you */
+#builds .work{display:grid;gap:14px;perspective:1200px}
+#builds .work li{border-top:0;padding:24px 26px;transform-style:preserve-3d;transition:transform .6s cubic-bezier(.2,.7,.1,1),opacity .25s linear}
+#builds .work li.tilt{transition:transform .12s linear,opacity .25s linear}
+/* form and workflow steps on glass */
+.summary{padding:22px 22px 16px}
+.summary input,.summary select{background:color-mix(in srgb,var(--sf) 70%,transparent)}
+.canvas{background-color:transparent!important;background-image:none!important;border:1px solid var(--rim)}
+.canvas .node,.canvas .node.alt{background:var(--glass)!important;-webkit-backdrop-filter:blur(12px) saturate(1.2);backdrop-filter:blur(12px) saturate(1.2);box-shadow:inset 0 1px 0 var(--edge)}
+.tools{background:var(--glass);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:inset 0 1px 0 var(--edge)}
+.foot .cvpick{padding:14px 18px 18px}
+/* transitions: things come into focus instead of just appearing */
+.rv{filter:blur(10px);transition:opacity .9s cubic-bezier(.2,.7,.1,1),transform 1.1s cubic-bezier(.2,.7,.1,1),filter 1s cubic-bezier(.2,.7,.1,1)}
+.rv.in{filter:none}
+.ln>span{filter:blur(6px);transition:transform 1.1s cubic-bezier(.2,.75,.1,1),filter 1.1s cubic-bezier(.2,.75,.1,1)}
+.ln.in>span{filter:none}
+.btn{position:relative;overflow:hidden;transition:background .35s,color .35s}
+.btn::after{content:"";position:absolute;inset:0;transform:translateX(-101%);background:color-mix(in srgb,var(--bg) 18%,transparent);transition:transform .6s cubic-bezier(.2,.7,.1,1)}
+.btn:hover::after{transform:none}
+.btn:hover{background:var(--ink);color:var(--bg)}
+.cvpick:not([hidden]){animation:open .6s cubic-bezier(.2,.7,.1,1)}
+@keyframes open{from{opacity:0;transform:translateY(-8px);filter:blur(6px)}}
+@media(max-width:640px){.top{top:8px;margin:8px 10px 0}.top .bar{padding-inline:12px}#builds .work li{padding:18px}}
+@media(prefers-reduced-motion:reduce){.rv,.ln>span{filter:none!important}#light{display:none}}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){:root{--glass:var(--sf)}}
+
+/* ---------- Round 5: the line in 3D, deeper glass ---------- */
+#space{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+#light{display:none}
+/* the flat hero drawing gives way to the space behind the page */
+#hero{display:none}
+.hero .fig{height:clamp(200px,26vw,340px)}
+body::before{opacity:.6}
+/* deeper glass: more frost, a lit top and left edge, a faint sheen across the pane */
+:root{--glass:color-mix(in srgb,var(--sf) 46%,transparent);--edge:rgba(255,255,255,.95)}
+@media(prefers-color-scheme:dark){:root{--glass:color-mix(in srgb,var(--sf) 40%,transparent);--edge:rgba(233,225,211,.2)}}
+.pane-g,.top,.canvas .node,.tools{-webkit-backdrop-filter:blur(22px) saturate(1.5)!important;backdrop-filter:blur(22px) saturate(1.5)!important}
+.pane-g,.top,.canvas .node{box-shadow:inset 0 1px 0 var(--edge),inset 1px 0 0 color-mix(in srgb,var(--edge) 55%,transparent)!important}
+.pane-g::after,.top::before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(125deg,color-mix(in srgb,var(--edge) 22%,transparent),transparent 38%)}
+#path .sec>div,#contact .sec>div{padding:28px 32px 24px}
+#path .sec>div.pane-g,#contact .sec>div.pane-g{margin-right:var(--in)}
+@media(max-width:900px){#path .sec>div,#contact .sec>div{padding:20px 18px;margin-right:0}}
+
+/* ---------- Round 9: the dot becomes the square ---------- */
+#contact h2 .stop{display:inline-block;width:.16em;height:.16em;margin-left:.05em;vertical-align:baseline;background:transparent}
+#contact h2 .stop.lit{background:var(--lava)}
+.rdot{position:fixed;left:0;top:0;z-index:30;background:var(--lava);pointer-events:none;opacity:0;will-change:transform}
+@media(prefers-reduced-motion:reduce){.rdot{display:none}#contact h2 .stop{background:var(--lava)}}
+/* one red on the move: the timeline's now square rests in ink */
+.tl li.now::after,.tl li.now.past::after{background:var(--ink)!important;border-color:var(--ink)!important}
+.rdot{transition:opacity .35s ease}
+.canvas{background:var(--glass)!important;-webkit-backdrop-filter:blur(18px) saturate(1.3);backdrop-filter:blur(18px) saturate(1.3)}
+.top>*{position:relative;z-index:1}
+@media(min-width:700px){#builds,#agent,#path,#contact{padding-top:64px!important;padding-bottom:64px!important}}
+
+/* round 10: the dot lives behind the glass */
+.rdot{z-index:0}
+main,footer{position:relative;z-index:1}
+/* section labels, option A: none (the heading and the menu already say it) */
+.lab-a .sec>.k{visibility:hidden}
+/* option B: Swiss pair. The label speaks at heading size, muted, on the heading's line */
+.lab-b .sec>.k{font-size:clamp(28px,3.3vw,46px);font-weight:300;letter-spacing:-.035em;line-height:1.08;color:var(--mu);padding-top:0}
+/* option C: reading index. A small label stays beside its section while you read it; a hairline under it fills */
+.lab-c .sec>.k{position:sticky;top:110px;align-self:start;color:var(--ink);font-weight:500;padding-top:0}
+.lab-c .sec>.k::after{content:"";display:block;width:56px;height:1px;margin-top:10px;background:linear-gradient(var(--ink),var(--ink)) 0 0/calc(var(--rp,0)*100%) 100% no-repeat,var(--line)}
+@media(max-width:699px){.lab-a .sec>.k,.lab-b .sec>.k,.lab-c .sec>.k{display:none}}
+
+
+/* round 11 layout: no side labels; each section starts at the left edge of the grid */
+.sec>.k{display:none}
+.sec>:not(.k){grid-column:1/-1}
+.sec h2+p,.sec h2+.mu{max-width:62ch}
+.about .pane-g,#path .sec>div,#contact .sec>div{max-width:none}
+#path .sec>div>p,#contact .sec>div>p{max-width:62ch}
+/* round 13 workflow: flat glass board. Steps never move on scroll; only a real run changes them */
+.canvas{background:var(--glass)!important}
+.canvas .node{transition:border-color .3s,color .3s,translate .35s cubic-bezier(.2,.7,.1,1)}
+.canvas:not(.busy):not(.live) .node{border-color:color-mix(in srgb,var(--ink) 16%,transparent)}
+.canvas .node.run{translate:0 -3px}
+.canvas::before{content:"Live";position:absolute;right:56px;top:16px;font-size:13px;font-weight:500;color:var(--ink);opacity:0;transition:opacity .4s;padding-left:14px;background:linear-gradient(var(--lava),var(--lava)) 0 50%/8px 8px no-repeat}
+.canvas.live::before{opacity:1}
+/* round 13 dot + ending */
+#contact h2 .stop{transition:background-color .8s ease}
+/* round 13 audit: small links get real hit areas (24px+, 44px on touch) without changing how they look */
+.hero .hi,#contact .copy,#contact .fine a{display:inline-flex;align-items:center;min-height:28px}
+@media(pointer:coarse){.hero .hi,#contact .copy,#contact .fine a{min-height:44px}}
+.work li,.tl li{opacity:1!important}
+
+/* round 15: immersive once, then calm */
+/* reading content no longer blurs or rises in; only headings keep their one line reveal */
+/* plain hairline panes: glass is kept for the header and the workflow board only */
+.pane-g,.tools{background:var(--sf)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important;border:1px solid var(--line)!important}
+.pane-g::before,.pane-g::after{display:none!important}
+#builds .work li{transform:none!important}
+/* the flat brand dot grid takes over as the space settles */
+.far{opacity:calc(.55 * var(--calm,0))!important}
+html{scroll-padding-top:96px}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+
+/* round 16 */
+/* sections appear again: a short rise and fade, no blur */
+.rv,.ln>span{filter:none!important}
+/* your current role keeps its red square */
+.tl li.now::after,.tl li.now.past::after{background:var(--lava)!important;border-color:var(--lava)!important}
+
+/* finish A, solid: no glass anywhere. Paper and ink: surfaces a hair lighter than the page, crisp hairlines */
+.glass-solid .top{background:var(--bg)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important;border:1px solid var(--line)!important}
+.glass-solid .top::before{display:none!important}
+.glass-solid .canvas{background:var(--sf)!important;border:1px solid var(--line)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+
+/* finish B, frosted: real frosted glass instead of milky film. Less white, more blur, a fine grain,
+   one crisp top edge, no sheen gradient, no colour boost */
+.glass-frost .top,.glass-frost .pane-g,.glass-frost .canvas,.glass-frost .tools{
+  background:color-mix(in srgb,var(--sf) 38%,transparent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .055 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E") 0 0/160px 160px!important;
+  -webkit-backdrop-filter:blur(30px)!important;backdrop-filter:blur(30px)!important;
+  border:1px solid color-mix(in srgb,var(--ink) 9%,transparent)!important;
+  box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 75%,transparent)!important}
+.glass-frost .pane-g::after,.glass-frost .top::before,.glass-frost .pane-g::before{display:none!important}
+@media(prefers-color-scheme:dark){.glass-frost .top,.glass-frost .pane-g,.glass-frost .canvas,.glass-frost .tools{box-shadow:inset 0 1px 0 rgba(233,225,211,.12)!important}}
+
+/* round 17: the workflow board is flat again, on its dot grid (the grid the steps snap to) */
+.glass-solid .canvas{background:radial-gradient(circle,var(--dot) 1.2px,transparent 1.4px) 0 0/20px 20px,var(--sf)!important}
+.glass-frost .canvas{background:radial-gradient(circle,color-mix(in srgb,var(--ink) 16%,transparent) 1.1px,transparent 1.4px) 0 0/20px 20px,color-mix(in srgb,var(--sf) 38%,transparent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .055 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E") 0 0/160px 160px!important}
+.canvas .node{background:var(--bg)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+
+/* round 18: frosted, without the background lines. The panes now carry the grid, so the four column
+   lines and the full-width section rules only added noise behind the glass */
+body::before{display:none!important}
+.sec{border-top:0!important;background-image:none!important}
+.top::after{opacity:.6}
+/* contact panel: no empty band under the last link */
+#contact .sec>div{padding-bottom:32px!important}
+#contact .sec>div>:last-child{margin-bottom:0!important}
