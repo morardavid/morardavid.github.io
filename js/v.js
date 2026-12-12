@@ -17,7 +17,7 @@
     const g = (a, b) => FV[b * FN + a];
     return (g(x0, y0) * (1 - fx) + g(x1, y0) * fx) * (1 - fy) + (g(x0, y1) * (1 - fx) + g(x1, y1) * fx) * fy;
   };
-  let W = 0, H = 0, P = 0, cols = 0, rows = 0, ox = 0, oy = 0, dpr = 1, ink = "#2E2017", red = "#C8102E";
+  let W = 0, H = 0, P = 0, cols = 0, rows = 0, ox = 0, oy = 0, dpr = 1, ink = "#31261D", red = "#C8102E";
   let dots = [], sq = [0, 0], sqp = [0, 0], face = null, rx = 0, ry = 0, cx = 0, cy = 0, tx = 0, ty = 0;
   let born = performance.now(), want = 0, flip = performance.now() + 900, cur = 0, lastKey = "";
   const ease = (a) => a * a * (3 - 2 * a);

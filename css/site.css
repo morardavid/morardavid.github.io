@@ -4,8 +4,8 @@
    Hanken Grotesk only. Hairlines, radius 0, no shadows, no gradients. */
 :root{
   --in:20px;
-  --bg:#FBFAF6;--sf:#FEFDFB;--ink:#2E2017;--mu:#62544A;--gh:#D3CDC3;--line:#E6E2DA;--dot:#DFDAD1;
-  --grid:rgba(46,32,23,.06);--lava:#C8102E;color-scheme:light;
+  --bg:#FBFAF6;--sf:#FEFDFB;--ink:#31261D;--mu:#62544A;--gh:#D3CDC3;--line:#E6E2DA;--dot:#DFDAD1;
+  --grid:rgba(49,38,29,.06);--lava:#C8102E;color-scheme:light;
 }
 @media(prefers-color-scheme:dark){
   :root{--bg:#0A0908;--sf:#131211;--ink:#E9E1D3;--mu:#A0988D;--gh:#3A3632;--line:#292624;--dot:#2B2825;--grid:rgba(233,225,211,.06);color-scheme:dark}
