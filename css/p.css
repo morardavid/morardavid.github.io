@@ -1,0 +1,54 @@
+/* Round 37: one interaction language. The square of the mark is the thing that moves:
+   the cursor, the header marker and every button grow out of the same small ink square. */
+.kt{grid-template-columns:auto 1fr auto;align-items:center;gap:0 clamp(16px,3vw,40px)}
+.where,.hr,.clock{display:none}
+/* section nav: a travelling ink square */
+.sq-nav{position:relative;justify-self:end;display:flex;align-items:center;font-size:15px;isolation:isolate}
+.sq-nav a{position:relative;z-index:1;padding:9px 14px;color:var(--ink);text-decoration:none;line-height:1.2;transition:color .35s var(--e)}
+.sq-nav a.on{color:var(--bg)}
+.sq-blk{position:absolute;left:0;top:0;z-index:0;width:6px;height:6px;background:var(--ink);pointer-events:none}
+.sq-nav.ready .sq-blk{transition:transform .6s cubic-bezier(.3,1.25,.4,1),width .6s cubic-bezier(.3,1.25,.4,1),height .5s var(--e)}
+/* buttons: a small square sits before the label and grows to fill the button on hover */
+.sq-btn{position:relative;isolation:isolate;display:inline-flex;align-items:center;gap:12px;padding:11px 18px 11px 16px;color:var(--ink);text-decoration:none;border:1px solid var(--ink);background:none;font:inherit;font-size:15px;line-height:1.2;cursor:pointer;transition:color .4s var(--e)}
+.sq-btn::before{content:"";position:static;flex:none;width:7px;height:7px;background:var(--ink);transform:none;transition:none;z-index:auto}
+.sq-btn::after{content:"";position:absolute;inset:0;z-index:-1;background:var(--ink);clip-path:inset(calc(50% - 3.5px) calc(100% - 23px) calc(50% - 3.5px) 16px);transition:clip-path .55s var(--e);opacity:1;transform:none}
+.sq-btn:hover,.sq-btn:focus-visible{color:var(--bg)}
+.sq-btn:hover::after,.sq-btn:focus-visible::after{clip-path:inset(0)}
+.sq-btn:hover::before,.sq-btn:focus-visible::before{background:var(--bg);transition:background .2s var(--e) .25s}
+/* contact buttons use the same language, larger */
+.t-links .reach .sq-btn,.t-links .sq-btn.cvlink{display:flex;width:100%;padding:18px 20px;font-size:var(--t-b);border-color:var(--line);background:none}
+.t-links .reach .sq-btn::before,.t-links .sq-btn.cvlink::before{content:"";position:static;inset:auto;width:7px;height:7px;transform:none;background:var(--ink);z-index:auto;transition:background .2s}
+.t-links .reach .sq-btn::after,.t-links .sq-btn.cvlink::after{clip-path:inset(calc(50% - 3.5px) calc(100% - 27px) calc(50% - 3.5px) 20px)}
+.t-links .reach .sq-btn:hover::after,.t-links .sq-btn.cvlink:hover::after{clip-path:inset(0)}
+.t-links .reach .sq-btn:hover::before,.t-links .sq-btn.cvlink:hover::before{background:var(--bg)}
+.t-links .reach .sq-btn:hover,.t-links .sq-btn.cvlink:hover{color:var(--bg);border-color:var(--ink)}
+/* the form's send button speaks the same way */
+.t-form .btn{display:inline-flex;align-items:center;gap:12px}
+.t-form .btn::before{content:"";width:7px;height:7px;background:var(--bg);flex:none}
+/* hero: name and its line, original words */
+.role{max-width:30em}
+/* About: same words, paced; each word inks in as you read */
+.t-about .big{max-width:21em;font-size:clamp(22px,2.2vw,34px);line-height:1.3}
+.ink-read .w{color:color-mix(in srgb,var(--ink) 24%,var(--bg));transition:color .5s var(--e)}
+.ink-read .w.lit{color:var(--ink)}
+@media(max-width:900px){
+  .sq-nav a{padding:8px 10px;font-size:14px}
+}
+@media(max-width:760px){
+  .kt{grid-template-columns:auto 1fr}
+  .sq-nav{display:none}
+  .talk{justify-self:end;padding:9px 14px 9px 16px;font-size:14px}
+}
+@media (hover:none){.sq-btn:hover{color:var(--ink)}.sq-btn:hover::after{clip-path:inset(calc(50% - 3.5px) calc(100% - 23px) calc(50% - 3.5px) 16px)}}
+.kt .talk.here{color:var(--bg)}
+.kt .talk.here::after{clip-path:inset(0)}
+.kt .talk.here::before{background:var(--bg)}
+@media(max-width:760px){
+  .kt{grid-template-columns:auto 1fr auto}
+  .sq-nav{display:flex;justify-self:start}
+  .sq-nav a{display:none;padding:6px 10px;font-size:13px}
+  .sq-nav a.on{display:block}
+  .sq-nav.rest .sq-blk{opacity:0}
+}
+.sq-btn::after{inset:-1px}
+.sq-btn::before{width:7px!important;min-width:7px;max-width:7px;height:7px!important;aspect-ratio:1}

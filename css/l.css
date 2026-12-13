@@ -1,0 +1,43 @@
+/* Round 33: calm. Same content and pairs as round 32, but no boxes, no grey page, no mark tile.
+   Space and hairlines carry the structure; three small hover moments carry the fun. */
+:root{--page:var(--bg);--sec:clamp(56px,9vw,140px);--side:clamp(20px,5vw,72px)}
+body{background:var(--bg)}
+.kt{padding:clamp(18px,2.4vw,32px) var(--side)}
+.bento{padding:0 var(--side);gap:0}
+.row{column-gap:clamp(24px,4vw,72px);row-gap:clamp(32px,4vw,48px);padding:var(--sec) 0;border-top:1px solid var(--line)}
+.tile{background:none;border:0;padding:0}
+/* hero: text only, fills the first screen calmly */
+.r-hero{border-top:0;min-height:calc(100svh - 96px);padding:clamp(24px,8vh,96px) 0 clamp(28px,5vh,56px);align-content:stretch}
+.t-intro{grid-column:1/-1;height:100%}
+.t-intro .state{font-size:clamp(36px,6.4vw,112px);max-width:13.5em}
+/* header links: plain words, a line draws under them */
+.chips{gap:clamp(16px,2vw,28px)}
+.chips a{background:none;border:0;padding:6px 0;font-size:15px;overflow:visible}
+.chips a::before{top:auto;bottom:2px;height:1px;inset:auto 0 2px 0;transform:scaleX(0);transform-origin:right;transition:transform .4s cubic-bezier(.2,.7,.2,1);z-index:0}
+.chips a:hover{color:var(--ink)}.chips a:hover::before,.chips a[aria-current=true]::before{transform:scaleX(1);transform-origin:left}
+.chips a[aria-current=true]{background:none;color:var(--ink)}
+/* the one fun detail: the red i-dot hops when you point at the name */
+.wmk .idot::after{transition:transform .5s cubic-bezier(.3,1.6,.5,1)}
+.wmk:hover .idot::after{transform:translateY(-.32em) rotate(90deg)}
+/* services + built with */
+.t-stack{justify-content:flex-end}
+.t-stack .lbl{margin-bottom:12px}
+.stack li{font-size:clamp(24px,2.4vw,40px)}
+/* tools banner sits on a hairline, no box */
+.r-tools{padding:clamp(20px,3vw,32px) 0;border-top:1px solid var(--line)}
+.t-mq{padding:0}
+/* workflow board keeps its own frame (it is the one object on the page) */
+.t-trace .canvas{border:1px solid var(--line)}
+/* contact */
+.foot{padding:0 var(--side)}
+.foot .row{border-top:1px solid var(--line)}
+.t-links .reach .link,.t-links .cvlink{background:none}
+.fine{padding:24px 0 48px;border-top:1px solid var(--line);margin:0}
+@media(max-width:760px){
+  .row{padding:clamp(48px,14vw,72px) 0}
+  .r-hero{min-height:calc(100svh - 80px);padding:32px 0 28px}
+  .kt .chips{display:flex;gap:14px}.chips a{font-size:14px}
+}
+@media (hover:none){.wmk:hover .idot::after{transform:none}}
+.t-stack{justify-content:flex-start}.t-stack .stack{margin:0}
+@media(max-width:760px){.r-hero{min-height:0;padding:56px 0 56px}.t-intro{gap:28px}}

@@ -18,3 +18,21 @@
 #field{position:absolute;inset:0;width:100%;height:100%}
 .fig{height:clamp(300px,28vw,400px)}
 @media(max-width:640px){.fig{height:auto;aspect-ratio:1}}
+.fig.d3 #field{-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 14%,#000 92%,transparent 100%),linear-gradient(90deg,transparent 0,#000 6%,#000 94%,transparent 100%);-webkit-mask-composite:source-in;mask-image:linear-gradient(180deg,transparent 0,#000 14%,#000 92%,transparent 100%),linear-gradient(90deg,transparent 0,#000 6%,#000 94%,transparent 100%);mask-composite:intersect}
+/* round 28: ?grid=lines (A: no background lines) | clean (B: no lines, one reading column) */
+html.g-lines body::before,html.g-clean body::before{display:none}
+html.g-clean .sec{grid-template-columns:minmax(0,1fr)}
+html.g-clean .sec>:not(.flow):not(.canvas){max-width:940px}
+html.g-clean .sec>.k{grid-column:1/-1;padding-top:0;padding-bottom:6px}
+html.g-clean .sec>*{grid-column:1/-1}
+html.g-clean .canvas{background-image:none}
+/* round 29: the dots become one object, a square of the mark, sized to the layout and never cropped */
+.hero>.wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:clamp(24px,4vw,64px);align-items:end}
+.hero .htop{grid-template-columns:minmax(0,1fr);align-items:start}
+.hero .lede{grid-template-columns:minmax(0,1fr);max-width:34em;margin-top:clamp(20px,3vw,40px)}
+.hero .fig,.fig{height:auto;aspect-ratio:1;width:100%;max-width:560px;justify-self:end;margin-top:0}
+@media(max-width:900px){
+  .hero>.wrap{grid-template-columns:minmax(0,1fr)}
+  .hero .fig,.fig{justify-self:start;max-width:520px;margin-top:clamp(28px,6vw,48px)}
+}
+@media(max-width:640px){.hero .fig,.fig{max-width:none}}

@@ -1,0 +1,15 @@
+/* Round 34: name and line in balance, two-tone line (as round 31), square cursor back, no "Built with" list */
+.t-intro{justify-content:center;gap:clamp(20px,3vw,40px)}
+.t-intro h1{font-size:clamp(48px,10vw,176px);font-weight:300;letter-spacing:-.05em;line-height:.92;margin:0}
+.t-intro .state{font-size:clamp(24px,2.9vw,48px);letter-spacing:-.03em;line-height:1.12;max-width:20em}
+.t-intro .state .tone{color:var(--mu)}
+.t-intro .thx{margin-top:auto}
+.r-hero .t-intro{padding-top:clamp(8px,8vh,96px)}
+/* services: lead left, the three services right */
+.t-svc{grid-column:span 5}.t-acc{grid-column:span 7;align-self:start}
+.t-svc .lead{margin:0}
+@media(max-width:1100px){.t-svc,.t-acc{grid-column:1/-1}}
+/* square cursor (the light, in ink): opens into a square frame over anything you can press */
+.cur{width:9px;height:9px;margin:-4.5px 0 0 -4.5px;background:var(--ink)}
+.cur.hot{width:40px;height:40px;margin:-20px 0 0 -20px;background:transparent;border:1px solid var(--ink)}
+@media(max-width:760px){.t-intro h1{font-size:clamp(44px,13vw,64px)}.t-intro .state{font-size:clamp(22px,6.2vw,28px)}.r-hero .t-intro{padding-top:0}}

@@ -85,9 +85,9 @@
   // A lava dot travels along a connector while the next step starts.
   function pulse(i, ms) {
     const p = paths[i]; if (!p || still) return wait(ms);
-    const dot = document.createElementNS(NS, "circle"); dot.setAttribute("r", 3.5); wires.appendChild(dot);
+    const dot = document.createElementNS(NS, "rect"); dot.setAttribute("width", 8); dot.setAttribute("height", 8); dot.setAttribute("class", "pulse"); wires.appendChild(dot);
     const L = p.getTotalLength(), t0 = performance.now();
-    return new Promise((res) => { const f = (now) => { const k = Math.min(1, (now - t0) / ms), pt = p.getPointAtLength(L * k); dot.setAttribute("cx", pt.x); dot.setAttribute("cy", pt.y); if (k < 1) requestAnimationFrame(f); else { dot.remove(); res(); } }; requestAnimationFrame(f); });
+    return new Promise((res) => { const f = (now) => { const k = Math.min(1, (now - t0) / ms), pt = p.getPointAtLength(L * k); dot.setAttribute("x", pt.x - 4); dot.setAttribute("y", pt.y - 4); if (k < 1) requestAnimationFrame(f); else { dot.remove(); res(); } }; requestAnimationFrame(f); });
   }
   const reset = () => { nodes.forEach((n) => (n.className = "node" + (nodes.indexOf(n) === GATE ? " gate" : ""))); stop.className = "node alt"; drawWires(); };
   const setN = (n, s) => { n.classList.remove("run", "done", "fail"); if (s) n.classList.add(s); };
@@ -95,7 +95,7 @@
   // Drag the steps on the dot grid (desktop with a mouse only). A step's top-left corner always sits on a dot.
   {
     const fine = matchMedia("(hover: hover) and (pointer: fine) and (min-width: 901px)");
-    const resetBtn = $("fReset"), all = [...nodes, stop], GRID = 20, DOT0 = 10;
+    const resetBtn = $("fReset"), all = [...nodes, stop], GRID = 1, DOT0 = 0; /* round 40: keep the even layout; steps move freely */
     const off = new Map(all.map((n) => [n, { x: 0, y: 0 }]));
     const place = (n) => { const o = off.get(n); n.style.transform = o.x || o.y ? `translate(${o.x}px,${o.y}px)` : ""; };
     const snap = (v) => Math.round((v - DOT0) / GRID) * GRID + DOT0;

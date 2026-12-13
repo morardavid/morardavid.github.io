@@ -1,0 +1,35 @@
+/* Round 36: header tells you where you are, landing title under the name, About leads with its strongest line */
+.kt{position:sticky;top:0;z-index:30;display:grid;grid-template-columns:auto 1fr auto;align-items:baseline;gap:0 14px;background:var(--bg);transition:box-shadow .45s var(--e)}
+.kt.stuck{box-shadow:0 1px 0 var(--line)}
+.where{overflow:hidden;display:block;height:1.6em;font-size:15px;color:var(--mu);line-height:1.6em}
+.wh-in{display:inline-block;transform:translateY(110%);opacity:0}
+.wh-in::before{content:"";display:inline-block;width:5px;height:5px;background:var(--ink);margin:0 10px 0 0;vertical-align:.2em}
+.wh-in.on{animation:whin .6s var(--e) forwards}
+@keyframes whin{to{transform:none;opacity:1}}
+.hr{display:flex;align-items:baseline;gap:clamp(16px,2.4vw,32px);font-size:15px}
+.clock{color:var(--mu);font-variant-numeric:tabular-nums}
+.talk{position:relative;color:var(--ink);text-decoration:none;padding:6px 0}
+.talk::before{content:"";position:absolute;left:0;right:0;bottom:2px;height:1px;background:var(--ink);transform:scaleX(1);transform-origin:left;transition:transform .45s var(--e)}
+.talk:hover::before{animation:redraw .7s var(--e)}
+@keyframes redraw{0%{transform:scaleX(1);transform-origin:right}45%{transform:scaleX(0);transform-origin:right}46%{transform:scaleX(0);transform-origin:left}100%{transform:scaleX(1);transform-origin:left}}
+/* hero: name with its title, then the line */
+.t-intro{justify-content:center}
+.who{display:flex;flex-direction:column;gap:clamp(10px,1.4vw,18px)}
+.role{margin:0;font-size:var(--t-s);letter-spacing:-.015em;color:var(--mu);animation:up 1.1s var(--e) .14s both}
+.t-intro .state{margin-top:clamp(8px,2vw,24px)}
+/* About: the strongest line big, the story at reading size */
+.t-about .big{max-width:16em;margin:0 0 clamp(24px,3vw,40px)}
+.t-about .story{font-size:clamp(17px,1.3vw,19px);line-height:1.65;max-width:34em;margin:0 0 16px}
+.t-about .mu{margin:0}
+@media(max-width:760px){
+  .kt{grid-template-columns:auto 1fr auto}
+  .clock{display:none}
+  .where{font-size:14px}
+}
+@media (prefers-reduced-motion:reduce){.wh-in{transform:none;opacity:1}}
+.where{display:flex;height:auto;line-height:1.6}
+.r-hero .t-intro{padding-top:0}
+.r-hero{padding-top:0}
+.tl li{grid-template-columns:minmax(0,13em) minmax(0,1fr)}
+@media(max-width:760px){.tl li{grid-template-columns:1fr}}
+@media(max-width:760px){.r-hero{padding-top:48px;padding-bottom:64px}}

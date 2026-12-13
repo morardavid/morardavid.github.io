@@ -1,0 +1,45 @@
+/* Round 39: the workflow as a node canvas (n8n / Figma feel) on the dotted space.
+   No box, no tint: the dots sit on the page itself and soften out at the edges. */
+.t-trace{padding:0}
+.t-trace .canvas{background-color:transparent;border:0;margin:0;padding:48px 28px;
+  background-image:radial-gradient(circle,var(--dot) 1.3px,transparent 1.6px);background-size:20px 20px;background-position:0 0;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 14px),transparent),linear-gradient(180deg,transparent,#000 14px,#000 calc(100% - 14px),transparent);
+  -webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 14px),transparent),linear-gradient(180deg,transparent,#000 14px,#000 calc(100% - 14px),transparent);mask-composite:intersect;
+  column-gap:20px;row-gap:56px}
+/* connectors: solid quiet curves; ports are small squares; the travelling marker is the red square */
+.t-trace .wires path{stroke:color-mix(in srgb,var(--ink) 28%,var(--bg));stroke-width:1.2;stroke-dasharray:none}
+.t-trace .wires path.on{stroke:var(--ink)}
+.t-trace .wires rect{fill:var(--bg);stroke:color-mix(in srgb,var(--ink) 40%,var(--bg))}
+.t-trace .wires rect.on{fill:var(--ink);stroke:var(--ink)}
+.t-trace .wires rect.pulse{fill:var(--lava);stroke:none}
+.t-trace .wires text{font-size:12px}
+.ctool{top:16px;right:16px}
+/* Round 40: the earlier cards, back on the dotted space, tidied */
+.t-trace .canvas ol>li{align-self:stretch}
+.t-trace .node{background:var(--bg);border:1px solid color-mix(in srgb,var(--ink) 22%,var(--bg));padding:14px 14px 16px;transition:border-color .45s var(--e),transform .45s var(--e)}
+.t-trace .node:hover{border-color:var(--ink)}
+.t-trace .node .nt{font-size:13px;margin-bottom:8px;gap:7px}
+.t-trace .node .nt svg{width:15px;height:15px}
+.t-trace .node b{font-size:16px;line-height:1.25}
+.t-trace .node .ns{font-size:13px;line-height:1.45;margin-top:2px}
+.t-trace .node.run,.t-trace .node.done{border-color:var(--ink)}
+.t-trace .node.alt{background:var(--bg);border-style:dashed}
+@media(max-width:900px){.t-trace .canvas{padding:24px 16px;row-gap:28px}}
+/* service tools: just the names, small, in the muted ink, comma separated */
+.svc-tools{gap:0;margin:-8px 0 24px}
+.svc-tools li{padding:0;border:0;font-size:14px;color:var(--mu);gap:0}
+.svc-tools li::before{display:none}
+.svc-tools li:not(:last-child)::after{content:",\00a0"}
+.t-trace .canvas{column-gap:36px}
+.t-trace .canvas ol>li{align-self:start}
+@media(min-width:901px){.t-trace .canvas ol>li{min-height:176px}}
+@media(max-width:900px){.t-trace .canvas{column-gap:28px}}
+@media(min-width:901px){.t-trace .canvas{padding:44px 14px;column-gap:28px}.t-trace .node .nt{white-space:nowrap;font-size:12.5px}.t-trace .node{padding:14px 12px 16px}}
+/* status light sits on the card's corner, so the tool name has the full width */
+.t-trace .node::after{top:-5px;right:-5px;width:9px;height:9px;background:var(--bg);border-color:color-mix(in srgb,var(--ink) 40%,var(--bg))}
+.t-trace .node .nt{padding-right:0}
+.t-trace .node.done::after{border-color:var(--ink)}
+@media(min-width:901px){.t-trace .canvas ol>li{min-height:190px}.t-trace .canvas{padding-top:60px}}
+.t-trace .node.run::after{background:var(--lava);border-color:var(--lava)}
+.t-trace .node.done::after{background:var(--ink);border-color:var(--ink)}
+.t-trace .node.fail::after{background:var(--bg);border-color:var(--ink);transform:rotate(45deg)}

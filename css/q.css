@@ -1,0 +1,20 @@
+/* Round 38: the workflow board and the tools banner speak the square language */
+/* About: readable before it inks in */
+.ink-read .w{color:color-mix(in srgb,var(--ink) 46%,var(--bg))}
+/* contact: buttons sit level with the paragraph; Copy email speaks the same way, no underline */
+.t-links{align-self:end}
+.t-links .copy{display:inline-flex;align-items:center;gap:10px;text-decoration:none;font-size:14px;font-weight:400;color:var(--mu);padding:8px 0 10px 20px;transition:color .35s var(--e)}
+.t-links .copy::before{content:"";width:5px;height:5px;border:1px solid currentColor;transition:background .35s var(--e)}
+.t-links .copy:hover{color:var(--ink)}.t-links .copy:hover::before{background:var(--ink)}
+/* send button: solid ink; on hover it empties to a frame and the square stays ink (the reverse of the other buttons) */
+.t-form .btn{transition:background .45s var(--e),color .45s var(--e)}
+.t-form .btn:hover{background:var(--bg);color:var(--ink)}
+.t-form .btn::before{transition:background .45s var(--e)}
+.t-form .btn:hover::before{background:var(--ink)}
+@media (prefers-color-scheme:dark){.t-form .btn:hover{background:var(--bg)}}
+/* services: the section's name, its line, and the tools under each service */
+.svc-h{font-size:var(--t-m);font-weight:300;letter-spacing:-.025em;line-height:1.2;margin:0 0 14px}
+.t-svc .lead{font-size:clamp(18px,1.4vw,21px);letter-spacing:-.01em;line-height:1.45;color:var(--mu);max-width:24em}
+.svc-tools{list-style:none;margin:-6px 0 26px;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.svc-tools li{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--ink);padding:6px 12px 6px 10px;border:1px solid var(--line)}
+.svc-tools li::before{content:"";width:5px;height:5px;background:var(--ink)}
