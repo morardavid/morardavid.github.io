@@ -37,7 +37,7 @@
   const c = document.querySelector(".cur");
   if (c && matchMedia("(hover: hover) and (pointer: fine)").matches && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
     let x = -50, y = -50, tx = -50, ty = -50;
-    addEventListener("pointermove", (e) => { tx = e.clientX; ty = e.clientY; c.classList.add("on"); c.classList.toggle("hot", !!e.target.closest("a,button,summary,select,input,label")); }, { passive: true });
+    addEventListener("pointermove", (e) => { tx = e.clientX; ty = e.clientY; c.classList.add("on"); c.classList.toggle("hot", !!e.target.closest("a,button,summary,select,input,label,.node")); }, { passive: true });
     document.addEventListener("pointerleave", () => c.classList.remove("on"));
     const loop = () => { x += (tx - x) * .22; y += (ty - y) * .22; c.style.transform = `translate(${x}px,${y}px)`; requestAnimationFrame(loop); };
     loop();
@@ -54,4 +54,75 @@
   });
   // the last lines on the page sit in the margin zone: show whatever is left once the bottom is reached
   if (!rm) addEventListener("scroll", () => { if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) document.querySelectorAll(".rv:not(.in)").forEach((el) => el.classList.add("in")); }, { passive: true });
+}
+// workflow: click a step to open its details beside the canvas, like a node panel in n8n
+{
+  const panel = document.getElementById("nodePanel"), canvas = document.querySelector(".t-trace .canvas");
+  if (panel && canvas) {
+    const more = [
+      "Your email and your answer to “What brings you here?” leave this page as one small message to my Google Apps Script web app. Nothing else is collected, and no cookies are set.",
+      "The script checks that the address looks real, and allows one request per address a day, with a cap of 40 a day overall. If a check fails, nothing is sent.",
+      "A new row in a private Google Sheet: time, email, topic and status. It is how I see who asked and whether the email went out.",
+      "The introduction is matched to what brings you here, and to your company when you use a work email.",
+      "Sent from my Gmail through Apps Script, with my CV attached as a PDF. It usually lands within seconds, and a reply comes straight to me.",
+      "Nothing is sent, and the page shows the reason, for example an address that does not look right or a second request on the same day."
+    ];
+    const nodes = [...canvas.querySelectorAll(".node")];
+    const order = [...canvas.querySelectorAll("#traceList > li"), document.getElementById("nStop")];
+    let open = null, down = null;
+    const show = (n) => {
+      const i = order.indexOf(n); if (i < 0) return;
+      nodes.forEach((m) => m.classList.toggle("sel", m === n));
+      panel.querySelector(".np-tool").innerHTML = n.querySelector(".nt").innerHTML;
+      panel.querySelector(".np-t").textContent = n.querySelector("b").textContent;
+      panel.querySelector(".np-s").textContent = n.querySelector(".ns").textContent;
+      panel.querySelector(".np-d").textContent = more[i];
+      panel.hidden = false; requestAnimationFrame(() => panel.classList.add("on")); open = n;
+    };
+    const hide = () => { panel.classList.remove("on"); nodes.forEach((m) => m.classList.remove("sel")); open = null; setTimeout(() => { if (!open) panel.hidden = true; }, 400); };
+    nodes.forEach((n) => {
+      n.tabIndex = 0; n.setAttribute("role", "button");
+      n.addEventListener("pointerdown", (e) => { down = [e.clientX, e.clientY]; });
+      n.addEventListener("click", (e) => { if (down && Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 4) return; open === n ? hide() : show(n); });
+      n.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open === n ? hide() : show(n); } });
+    });
+    panel.querySelector(".np-x").addEventListener("click", hide);
+    addEventListener("keydown", (e) => { if (e.key === "Escape" && open) hide(); });
+  }
+}
+
+// round 42: the wordmark's red i-dot rises, spins once and drops back when you point at the name
+{
+  const w = document.querySelector(".wmk"), d = w && w.querySelector(".idot-r");
+  if (d) { w.addEventListener("pointerenter", () => { if (!d.classList.contains("hop")) d.classList.add("hop"); }); d.addEventListener("animationend", () => d.classList.remove("hop")); }
+}
+// round 42: the path runs like the workflow. The line grows down, each square lights up in ink as the line reaches it, and only now turns red
+{
+  const tl = document.querySelector(".t-path .tl");
+  if (tl) {
+    const lis = [...tl.children], rm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    tl.classList.add("tl-anim");
+    if (rm) lis.forEach((li) => li.classList.add("lit"));
+    else {
+      const fill = document.createElement("i");
+      fill.className = "tl-fill"; fill.setAttribute("aria-hidden", "true");
+      tl.append(fill);
+      // centre of each chapter's square on the line
+      const ys = () => lis.map((li) => { const a = getComputedStyle(li, "::after"); return li.offsetTop + parseFloat(a.top) + parseFloat(a.height) / 2; });
+      let pos = 0; // where the red square is, in chapters (0 = first, 3 = now)
+      const at = (f) => { const y = ys(), i = Math.min(y.length - 2, Math.floor(f)), k = f - i, v = y[i] + (y[i + 1] - y[i]) * k; return { v, y0: y[0] }; };
+      const set = (f) => { pos = f; const { v, y0 } = at(Math.min(f, lis.length - 1)); fill.style.top = y0 + "px"; fill.style.height = Math.max(0, v - y0) + "px"; };
+      const ease = (k) => k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+      const go = (a, b, ms) => new Promise((res) => { const t0 = performance.now(); const f = (n) => { const k = Math.min(1, (n - t0) / ms); set(a + (b - a) * ease(k)); k < 1 ? requestAnimationFrame(f) : res(); }; requestAnimationFrame(f); });
+      const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+      set(0);
+      const play = async () => {
+        await wait(200); lis[0].classList.add("lit");
+        for (let i = 1; i < lis.length; i++) { await wait(320); await go(i - 1, i, 850); lis[i].classList.add("lit"); }
+      };
+      const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); play(); } }, { rootMargin: "0px 0px -35% 0px" });
+      io.observe(tl);
+      addEventListener("resize", () => set(pos));
+    }
+  }
 }

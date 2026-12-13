@@ -66,13 +66,17 @@
     const link = (a, b, label, mode) => {
       const A = r(a), B = r(b); let x1, y1, x2, y2;
       if (mode === "down") { x1 = A.l + A.w / 2; y1 = A.b; x2 = B.l + B.w / 2; y2 = B.t; }
-      else { x1 = A.r; y1 = A.t + 28; x2 = B.l; y2 = B.t + 28; }
+      else { x1 = A.r; y1 = A.t + A.h / 2; x2 = B.l - 5; y2 = B.t + B.h / 2; } /* round 42: wires leave from the middle and arrive with an arrow */
       const p = document.createElementNS(NS, "path");
       const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
       p.setAttribute("d", mode === "down" ? `M${x1} ${y1} C${x1} ${my} ${x2} ${my} ${x2} ${y2}` : `M${x1} ${y1} C${mx} ${y1} ${mx} ${y2} ${x2} ${y2}`);
       wires.appendChild(p);
-      const pr = [[x1, y1], [x2, y2]].map(([x, y]) => { const q = document.createElementNS(NS, "rect"); q.setAttribute("x", x - 3.5); q.setAttribute("y", y - 3.5); q.setAttribute("width", 7); q.setAttribute("height", 7); wires.appendChild(q); return q; });
-      if (label) { const t = document.createElementNS(NS, "text"); t.textContent = label; t.setAttribute("x", mode === "down" ? x1 + 8 : mx - 6); t.setAttribute("y", mode === "down" ? my + 4 : y1 - 8); wires.appendChild(t); }
+      const q = document.createElementNS(NS, "rect"); q.setAttribute("x", x1 - 3.5); q.setAttribute("y", y1 - 3.5); q.setAttribute("width", 7); q.setAttribute("height", 7); wires.appendChild(q);
+      const ar = document.createElementNS(NS, "polygon");
+      ar.setAttribute("points", mode === "down" ? `${x2 - 4.5},${y2 - 6} ${x2 + 4.5},${y2 - 6} ${x2},${y2}` : `${x2},${y2 - 4.5} ${x2},${y2 + 4.5} ${x2 + 5},${y2}`);
+      if (mode === "down") p.setAttribute("d", `M${x1} ${y1} C${x1} ${my} ${x2} ${my} ${x2} ${y2 - 6}`);
+      wires.appendChild(ar); const pr = [q, ar];
+      if (label) { const t = document.createElementNS(NS, "text"); t.textContent = label; t.setAttribute("x", mode === "down" ? x1 + 14 : mx); t.setAttribute("y", mode === "down" ? my + 4 : y1 - 9); wires.appendChild(t); }
       return { p, pr };
     };
     for (let i = 0; i < nodes.length - 1; i++) { const w = link(nodes[i], nodes[i + 1], i === GATE ? "yes" : "", stack ? "down" : "side"); paths.push(w.p); ports.push(w.pr); }
@@ -85,9 +89,13 @@
   // A lava dot travels along a connector while the next step starts.
   function pulse(i, ms) {
     const p = paths[i]; if (!p || still) return wait(ms);
+    /* round 42: the wire inks in behind the red square as it travels, so you see the data move */
+    const ink = p.cloneNode(); ink.setAttribute("class", "flow"); wires.appendChild(ink);
     const dot = document.createElementNS(NS, "rect"); dot.setAttribute("width", 8); dot.setAttribute("height", 8); dot.setAttribute("class", "pulse"); wires.appendChild(dot);
-    const L = p.getTotalLength(), t0 = performance.now();
-    return new Promise((res) => { const f = (now) => { const k = Math.min(1, (now - t0) / ms), pt = p.getPointAtLength(L * k); dot.setAttribute("x", pt.x - 4); dot.setAttribute("y", pt.y - 4); if (k < 1) requestAnimationFrame(f); else { dot.remove(); res(); } }; requestAnimationFrame(f); });
+    const L = p.getTotalLength(), t0 = performance.now(); ms = Math.max(ms, 650);
+    ink.style.strokeDasharray = L; ink.style.strokeDashoffset = L;
+    const ease = (k) => k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+    return new Promise((res) => { const f = (now) => { const k = Math.min(1, (now - t0) / ms), e = ease(k), pt = p.getPointAtLength(L * e); ink.style.strokeDashoffset = L * (1 - e); dot.setAttribute("x", pt.x - 4); dot.setAttribute("y", pt.y - 4); if (k < 1) requestAnimationFrame(f); else { dot.remove(); ink.remove(); res(); } }; requestAnimationFrame(f); });
   }
   const reset = () => { nodes.forEach((n) => (n.className = "node" + (nodes.indexOf(n) === GATE ? " gate" : ""))); stop.className = "node alt"; drawWires(); };
   const setN = (n, s) => { n.classList.remove("run", "done", "fail"); if (s) n.classList.add(s); };

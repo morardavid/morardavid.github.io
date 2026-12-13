@@ -1,0 +1,204 @@
+/* Round 42: compact workflow steps with real connectors, tools in ink, the path runs, the i-dot hops and spins */
+
+/* wordmark: the red i-dot rises, spins once at the top, and drops back (played by k.js on hover) */
+.wm-svg .idot-r{transition:none}
+.wmk:hover .wm-svg .idot-r{transform:none}
+.wm-svg .idot-r.hop{animation:idhop 1.05s both}
+@keyframes idhop{
+  0%{transform:none;animation-timing-function:cubic-bezier(.2,.8,.3,1)}
+  30%{transform:translateY(-230%);animation-timing-function:cubic-bezier(.45,0,.25,1)}
+  68%{transform:translateY(-230%) rotate(360deg);animation-timing-function:cubic-bezier(.55,0,.8,.4)}
+  88%{transform:translateY(8%) rotate(360deg);animation-timing-function:ease-out}
+  100%{transform:rotate(360deg)}
+}
+
+/* workflow: compact steps, like nodes in n8n. Tool on top, step name under it; the detail lives in the panel */
+.t-trace .node{transition:border-color .35s var(--e),box-shadow .35s var(--e)}
+.t-trace .node .ns{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
+.t-trace .node .nt{font-size:12px;margin-bottom:10px;gap:7px;color:var(--mu)}
+.t-trace .node .nt svg{width:14px;height:14px}
+.t-trace .node b{font-size:15px;line-height:1.3;font-weight:500;letter-spacing:-.005em}
+.t-trace .node{padding:12px 12px 14px}
+.t-trace .canvas ol>li{align-self:stretch}
+@media(min-width:901px){
+  .t-trace .canvas ol>li{min-height:0}
+  .t-trace .canvas{padding:64px 18px 56px;column-gap:40px;row-gap:64px}
+  .t-trace .node.alt{align-self:start}
+}
+@media(max-width:900px){
+  .t-trace .canvas{row-gap:36px;column-gap:40px}
+}
+/* hover says "open me": the frame inks in; the selected step keeps a double edge */
+.t-trace .node:hover{border-color:var(--ink)}
+/* running: the status light breathes; done: solid ink */
+.t-trace .node.run::after{animation:breathe 1s ease-in-out infinite}
+@keyframes breathe{50%{opacity:.35}}
+
+/* connectors: the curve leaves from the middle of a step and arrives with a small arrow */
+.t-trace .wires path{stroke-width:1.2}
+.t-trace .wires path.flow{stroke:var(--ink);stroke-dasharray:none}
+.t-trace .wires polygon{fill:color-mix(in srgb,var(--ink) 40%,var(--bg));transition:fill .3s}
+.t-trace .wires polygon.on{fill:var(--ink)}
+.t-trace .wires text{font-size:12px;text-anchor:middle;fill:var(--mu)}
+
+/* service tools: the names in ink, so they read apart from the muted description */
+.svc-tools{margin:-10px 0 26px}
+.svc-tools li{color:var(--ink);font-weight:500;font-size:13px;letter-spacing:.01em}
+.svc-tools li:not(:last-child)::after{color:var(--mu);font-weight:400}
+
+/* path: the line grows down, each square lights up in ink as it is reached, only now turns red */
+.tl.tl-anim li::after{transition:background-color .35s var(--e),border-color .35s var(--e)}
+.tl.tl-anim li.now::after{background:var(--bg);border-color:var(--ink)}
+.tl.tl-anim li.lit::after{background:var(--ink)}
+.tl.tl-anim li.now.lit::after{background:var(--lava);border-color:var(--lava)}
+.tl.tl-anim li>*{opacity:.38;transition:opacity .6s var(--e)}
+.tl.tl-anim li.lit>*{opacity:1}
+.tl-fill{position:absolute;left:4px;top:0;width:1px;height:0;background:var(--ink);pointer-events:none;z-index:1}
+@media (prefers-reduced-motion:reduce){.wm-svg .idot-r.hop{animation:none}.t-trace .node.run::after{animation:none}}
+/* the canvas may be taller than the steps: keep the steps at their own height, centred in the space */
+.t-trace .canvas{align-content:center}
+@media(min-width:901px){.t-trace .canvas{column-gap:46px}}
+
+/* hero role line, options: a = same words set beside the name like a signature; b = same, without the thanks; now = as live */
+@media(min-width:901px){
+  html:not(.role-now) .who{flex-direction:row;align-items:flex-end;gap:clamp(32px,4vw,64px)}
+  html:not(.role-now) .role{max-width:15em;padding-bottom:clamp(10px,1.3vw,22px);line-height:1.35}
+  html:not(.role-now) .role span{display:block}
+}
+html:not(.role-now) .role .r1{color:var(--ink)}
+html.role-b .role .r2{display:none}
+
+/* footer: the code link without the underline; ink, and the underline draws in on hover */
+.fine a{color:var(--ink);text-decoration:none;background:linear-gradient(currentColor,currentColor) 0 100%/0 1px no-repeat;transition:background-size .4s var(--e)}
+.fine a:hover{background-size:100% 1px}
+/* path squares: border inside the 9px box, so each square is centred exactly on the 1px line */
+.tl li::after{box-sizing:border-box}
+
+/* square buttons: the fill and the text change in step.
+   In: the square opens into the fill and the text turns light at once.
+   Out: fill and text cross-fade back together (no ink shrinking under dark text). */
+body .sq-btn{transition:color .28s ease,border-color .28s ease}
+body .sq-btn::after{opacity:0;transition:opacity .28s ease,clip-path 0s linear .3s}
+body .sq-btn::before{transition:background-color .28s ease}
+body .sq-btn:hover,body .sq-btn:focus-visible{transition:color .12s ease,border-color .12s ease}
+body .sq-btn:hover::after,body .sq-btn:focus-visible::after{opacity:1;transition:opacity 0s,clip-path .48s var(--e)}
+body .sq-btn:hover::before,body .sq-btn:focus-visible::before{transition:background-color .12s ease}
+body .sq-btn.here::after{opacity:1}
+
+/* role line, round 44 options. c = a credits row along the bottom of the first screen; d = no role line, name and statement only */
+html.role-c .who{display:contents}
+html.role-c .t-intro{display:flex;flex-direction:column}
+html.role-c .t-intro h1{order:1}
+html.role-c .t-intro .state{order:2;margin-top:clamp(24px,3vw,44px)}
+html.role-c .role{order:3;margin-top:auto;max-width:none;display:flex;justify-content:space-between;gap:8px 24px;flex-wrap:wrap;padding:16px 0 0;border-top:1px solid var(--line);font-size:15px;line-height:1.4;padding-bottom:0}
+html.role-c .role span{display:inline}
+html.role-c .role .r1{color:var(--ink)}
+html.role-c .role .r2{color:var(--mu)}
+@media(max-width:900px){html.role-c .t-intro .state{margin-top:24px}html.role-c .role{margin-top:40px}}
+html.role-d .role{display:none}
+html.role-c .t-intro h1{margin-top:auto}
+html.role-c .t-intro .state{margin-bottom:auto}
+
+/* e = a real photo of David beside the words, the role line set as its caption. Calm: no frame, no filter, square corners */
+.me{display:none;margin:0}
+html.role-e .me{display:block}
+html.role-e .me img{display:block;width:100%;height:auto;aspect-ratio:5/6;object-fit:cover;background:#D9D5CE}
+html.role-e .me figcaption .role{margin-top:14px;font-size:15px;line-height:1.45;max-width:none}
+html.role-e .me figcaption .role span{display:block}
+@media(min-width:901px){
+  html.role-e .t-intro{display:grid;grid-template-columns:minmax(0,1fr) clamp(240px,24vw,380px);column-gap:clamp(40px,6vw,120px);align-content:center}
+  html.role-e .t-intro .who,html.role-e .t-intro .state{grid-column:1}
+  html.role-e .me{grid-column:2;grid-row:1/span 2;align-self:end;animation:up 1.1s var(--e) .3s both}
+}
+@media(max-width:900px){
+  html.role-e .me{width:min(62%,280px);margin-top:8px}
+}
+
+/* photo tone options: bw = neutral black and white; warm = monochrome in the brand's espresso on egg white; hover = black and white, colour comes in when you point at it */
+html.ph-bw .me img{content:url(../assets/david-bw.jpg)}
+html.ph-warm .me img{content:url(../assets/david-warm.jpg)}
+html.ph-hover .me img{filter:grayscale(1) contrast(1.08);transition:filter .9s var(--e)}
+html.ph-hover .me:hover img{filter:none}
+/* round 46: David's own photos, in warm mono */
+html.ph-cafe .me img{content:url(../assets/p-cafe.jpg)}
+html.ph-denim .me img{content:url(../assets/p-denim.jpg)}
+html.ph-ski .me img{content:url(../assets/p-ski.jpg)}
+
+/* round 47: name on two lines with the photo locked beside it: photo top = top of "David", photo bottom = baseline of "Morard"; caption hangs below */
+html.ph-soft .me img{content:url(../assets/p-soft.jpg)}
+html.ph-colour .me img{content:url(../assets/p-colour.jpg)}
+html.ph-soft,html.ph-colour{--nm:var(--t-dis)}
+@media(max-width:760px){html.ph-soft,html.ph-colour{--nm:clamp(44px,13vw,64px)}}
+html:is(.ph-soft,.ph-colour) .t-intro{display:grid;grid-template-columns:auto auto;justify-content:start;column-gap:clamp(20px,3vw,48px);align-items:end}
+html:is(.ph-soft,.ph-colour) .t-intro h1{width:min-content;font-size:var(--nm)}
+html:is(.ph-soft,.ph-colour) .t-intro .who{grid-column:1;grid-row:1}
+html:is(.ph-soft,.ph-colour) .me{grid-column:2;grid-row:1;position:relative;align-self:end;margin:0 0 calc(var(--nm) * .19);width:auto;max-width:none;animation:up 1.1s var(--e) .3s both}
+html:is(.ph-soft,.ph-colour) .me img{height:calc(var(--nm) * 1.6);width:auto;aspect-ratio:4/5;object-fit:cover}
+html:is(.ph-soft,.ph-colour) .me figcaption{position:absolute;left:0;top:100%;width:max-content;max-width:22em}
+html:is(.ph-soft,.ph-colour) .me figcaption .role{margin-top:12px;font-size:15px}
+html:is(.ph-soft,.ph-colour) .t-intro .state{grid-column:1/-1;grid-row:2;margin-top:clamp(72px,7vw,110px)}
+@media(max-width:760px){html:is(.ph-soft,.ph-colour) .me figcaption .role{font-size:13px}html:is(.ph-soft,.ph-colour) .t-intro .state{margin-top:64px}}
+@media(max-width:760px){html:is(.ph-soft,.ph-colour) .me figcaption{max-width:min(13em,calc(100vw - 230px))}}
+
+/* round 48: the landing is type only (name on two lines + statement); the photo lives in About, beside the story, with the role line as its caption */
+html.ph-about .t-intro h1{width:min-content}
+html.ph-about .me img{content:url(../assets/p-colour.jpg);aspect-ratio:4/5}
+html.ph-about .t-about .me{display:block;width:min(300px,62%);margin:clamp(40px,4vw,64px) 0 0}
+html.ph-about .t-about .me figcaption .role{margin-top:12px;font-size:15px}
+html.ph-about .t-intro .state{margin-top:clamp(28px,3vw,48px)}
+
+/* round 49: the photo takes the right half of the first screen, the same space as the words, and melts into the page (no frame, soft fade on the inner edges) */
+html.ph-half .t-intro h1{width:min-content}
+html.ph-half .me{display:block}
+html.ph-half .me img{width:100%;height:100%;object-fit:cover;object-position:50% 30%;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 42%),linear-gradient(0deg,transparent 0,#000 26%,#000 94%,transparent 100%);-webkit-mask-composite:source-in;
+  mask-image:linear-gradient(90deg,transparent 0,#000 42%),linear-gradient(0deg,transparent 0,#000 26%,#000 94%,transparent 100%);mask-composite:intersect}
+html.ph-half .me figcaption .role{font-size:15px;line-height:1.45;margin:0}
+html.ph-half .me figcaption .role span{display:block}
+@media(min-width:901px){
+  html.ph-half .r-hero{position:relative}
+  html.ph-half .me{position:absolute;top:0;bottom:0;right:calc(50% - 50vw);width:54vw;margin:0;z-index:0;animation:fadein 1.6s var(--e) .2s both}
+  html.ph-half .t-intro{position:relative;z-index:1;display:flex;flex-direction:column;justify-content:center}
+  html.ph-half .t-intro .who,html.ph-half .t-intro .state{max-width:46%}
+  html.ph-half .t-intro .state{margin-top:clamp(28px,3vw,48px)}
+  html.ph-half .me figcaption{position:absolute;right:calc(50vw - 50% + var(--pad,0px));right:clamp(20px,calc(50vw - 648px),400px);bottom:clamp(20px,4vh,40px);text-align:right}
+}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+@media(max-width:900px){
+  html.ph-half .me{width:100vw;margin:32px 0 0 calc(50% - 50vw)}
+  html.ph-half .me img{height:auto;aspect-ratio:1/1;object-position:50% 20%;
+    -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 22%,#000 70%,transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 22%,#000 70%,transparent 100%)}
+  html.ph-half .me figcaption{padding:0 20px;margin-top:-28px;position:relative}
+}
+@media(min-width:901px){
+  html.ph-half .me img{position:absolute;inset:0}
+  html.ph-half .me figcaption{right:auto;left:30%;bottom:clamp(24px,5vh,48px);text-align:left;z-index:1}
+}
+@media(min-width:901px){
+  html.ph-half .t-intro{position:static}
+  html.ph-half .t-intro .who,html.ph-half .t-intro .state{position:relative;z-index:1}
+}
+html.ph-half body{overflow-x:clip}
+@media(min-width:901px){html.ph-half .me{align-self:stretch;justify-self:stretch}}
+
+/* round 50: name on one line; under it the statement on the left and the photo on the right, black and white with only the beanie in red */
+html.ph-hat .me{display:block}
+html.ph-hat .me img{width:100%;height:auto;aspect-ratio:6/5;object-fit:cover;object-position:50% 20%;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 30%),linear-gradient(0deg,transparent 0,#000 30%);-webkit-mask-composite:source-in;
+  mask-image:linear-gradient(90deg,transparent 0,#000 30%),linear-gradient(0deg,transparent 0,#000 30%);mask-composite:intersect}
+html.ph-hat .me figcaption .role{font-size:15px;line-height:1.45;margin:-6px 0 0}
+html.ph-hat .me figcaption .role span{display:block}
+@media(min-width:901px){
+  html.ph-hat .t-intro{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:clamp(32px,4vw,72px);align-content:center}
+  html.ph-hat .who{display:contents}
+  html.ph-hat .t-intro h1{grid-column:1/-1;grid-row:1}
+  html.ph-hat .t-intro .state{grid-column:1;grid-row:2;align-self:start;margin-top:clamp(28px,3vw,48px)}
+  html.ph-hat .me{grid-column:2;grid-row:2;margin:clamp(20px,2.4vw,36px) 0 0;max-width:620px;justify-self:end;width:100%;animation:fadein 1.6s var(--e) .2s both}
+  html.ph-hat .me figcaption{padding-left:30%}
+}
+@media(max-width:900px){
+  html.ph-hat .me{width:100vw;margin:32px 0 0 calc(50% - 50vw)}
+  html.ph-hat .me img{aspect-ratio:1/1;-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 18%,#000 72%,transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 18%,#000 72%,transparent 100%)}
+  html.ph-hat .me figcaption{padding:0 20px;margin-top:-20px;position:relative}
+}
+@media(min-width:901px){html.ph-hat .t-intro h1{margin-top:clamp(16px,6vh,72px)}}
